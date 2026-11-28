@@ -3,1362 +3,1025 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JAPANITA | ג'פניטה — 日本料理</title>
-    <!-- Google Fonts: Heebo, Cinzel & Cormorant Garamond, Shippori Mincho -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Heebo:wght@500;600;700;800&family=Shippori+Mincho:wght@400;500;600&display=swap" rel="stylesheet">
+    <title>JAPANITA | גפניטה - פורטל מימוש כרטיסים</title>
     
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Heebo:wght@300;400;500;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,400&display=swap" rel="stylesheet">
+
     <script>
         tailwind.config = {
             darkMode: 'class',
             theme: {
                 extend: {
-                    fontFamily: {
-                        hebrew: ['Heebo', 'sans-serif'],
-                        sans: ['Heebo', 'sans-serif'],
-                        brand: ['Cinzel', 'serif'],
-                        serifLux: ['Cormorant Garamond', 'serif'],
-                        jp: ['Shippori Mincho', 'serif'],
-                    },
                     colors: {
-                        obsidian: '#050505',
-                        charcoal: '#0A0A0A',
-                        crimson: {
-                            DEFAULT: '#DC2626',
-                            deep: '#991B1B',
-                            glow: 'rgba(220, 38, 38, 0.22)'
-                        }
+                        obsidian: '#09090b',
+                        surface: '#111115',
+                        card: '#16161c',
+                        border: '#26262e',
+                        crimson: '#E50914',
+                        crimsonHover: '#c10711',
+                        gold: '#C5A880',
+                        goldLight: '#E2C9A5',
+                        muted: '#8E8E93',
+                    },
+                    fontFamily: {
+                        heebo: ['Heebo', 'sans-serif'],
+                        cinzel: ['Cinzel', 'serif'],
+                        serif: ['Cormorant Garamond', 'serif'],
                     }
                 }
             }
         }
     </script>
+
     <style>
-        html, body {
-            background-color: #050505;
-            color: #F5F5F4;
+        body {
             font-family: 'Heebo', sans-serif;
-            font-weight: 500;
-            overflow: hidden;
-            height: 100%;
-            width: 100%;
-            margin: 0;
-            padding: 0;
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
+            background-color: #09090b;
+            color: #EAEAEA;
+            overflow-x: hidden;
         }
-        input, textarea, select, button, ::placeholder {
-            font-family: 'Heebo', sans-serif;
+
+        .gold-gradient-text {
+            background: linear-gradient(135deg, #FFFFFF 0%, #E2C9A5 50%, #C5A880 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
-        ::placeholder {
-            color: #78716C;
-            opacity: 1;
-            font-weight: 500;
-            letter-spacing: normal;
+
+        .crimson-glow {
+            box-shadow: 0 0 25px rgba(229, 9, 20, 0.25);
         }
-        #opening-curtain {
-            position: fixed;
-            inset: 0;
-            z-index: 100;
-            background-color: #030303;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.9s ease;
+
+        .gold-border-glow:focus {
+            box-shadow: 0 0 15px rgba(197, 168, 128, 0.2);
+            border-color: #C5A880;
         }
-        #opening-curtain.fade-out {
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
-        }
-        @keyframes introLineExpand {
-            0% { width: 0; opacity: 0; }
-            50% { width: 140px; opacity: 1; }
-            100% { width: 220px; opacity: 0.85; }
-        }
-        @keyframes introTextReveal {
-            0% { opacity: 0; letter-spacing: 0.65em; transform: scale(0.96); }
-            100% { opacity: 1; letter-spacing: 0.32em; transform: scale(1); }
-        }
-        .intro-kanji {
-            animation: introTextReveal 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-        .intro-line {
-            animation: introLineExpand 1.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
+
+        /* Custom Scrollbar */
         ::-webkit-scrollbar {
-            width: 5px;
+            width: 6px;
+            height: 6px;
         }
         ::-webkit-scrollbar-track {
-            background: #050505;
+            background: #09090b;
         }
         ::-webkit-scrollbar-thumb {
-            background: #262626;
-            border-radius: 9999px;
+            background: #26262e;
+            border-radius: 3px;
         }
         ::-webkit-scrollbar-thumb:hover {
-            background: #991B1B;
-        }
-        .ambient-glow {
-            background: radial-gradient(circle at center, rgba(185, 28, 28, 0.24) 0%, rgba(127, 29, 29, 0.08) 38%, rgba(5, 5, 5, 0) 70%);
-            filter: blur(45px);
-            pointer-events: none;
-            animation: pulseGlow 8s ease-in-out infinite alternate;
-        }
-        @keyframes pulseGlow {
-            0% { transform: scale(0.95); opacity: 0.75; }
-            100% { transform: scale(1.08); opacity: 1; }
-        }
-        .reveal-item {
-            opacity: 0;
-            transform: translateY(18px);
-            transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .reveal-item.is-visible {
-            opacity: 1;
-            transform: translateY(0);
-        }
-        .delay-100 { transition-delay: 120ms; }
-        .delay-200 { transition-delay: 260ms; }
-        .delay-300 { transition-delay: 420ms; }
-        .delay-400 { transition-delay: 580ms; }
-        .delay-500 { transition-delay: 740ms; }
-        .page-view {
-            opacity: 0;
-            transform: translateY(12px);
-            transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1), transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
-            display: none;
-        }
-        .page-view.active {
-            display: flex;
-        }
-        .page-view.visible {
-            opacity: 1;
-            transform: translateY(0);
-        }
-        .btn-crimson {
-            background: linear-gradient(135deg, #B91C1C 0%, #991B1B 100%);
-            border: 1px solid rgba(248, 113, 113, 0.22);
-            box-shadow: 0 4px 24px -4px rgba(220, 38, 38, 0.35);
-            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .btn-crimson:hover {
-            background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%);
-            box-shadow: 0 8px 32px -2px rgba(220, 38, 38, 0.55);
-            transform: translateY(-2px) scale(1.015);
-            border-color: rgba(252, 165, 165, 0.45);
-        }
-        .btn-crimson:active {
-            transform: translateY(0) scale(0.99);
-        }
-        .lux-card {
-            background: rgba(12, 12, 12, 0.72);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.06);
-            border-radius: 24px;
-            transition: border-color 0.4s ease, transform 0.4s ease, background-color 0.4s ease;
-        }
-        .lux-card:hover {
-            border-color: rgba(220, 38, 38, 0.28);
-            background: rgba(16, 14, 14, 0.85);
-        }
-        .kanji-watermark {
-            font-family: 'Shippori Mincho', serif;
-            user-select: none;
-            pointer-events: none;
-            color: #FFFFFF;
-            opacity: 0.028;
-            line-height: 1;
-        }
-        .vertical-jp {
-            writing-mode: vertical-rl;
-            text-orientation: upright;
-        }
-        .lux-input {
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 9999px;
-            color: #F5F5F4;
-            transition: all 0.3s ease;
-        }
-        .lux-input:focus {
-            outline: none;
-            border-color: rgba(220, 38, 38, 0.6);
-            background: rgba(220, 38, 38, 0.04);
-            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
-        }
-        @keyframes modalPopIn {
-            0% { opacity: 0; transform: translateY(14px) scale(0.97); }
-            100% { opacity: 1; transform: translateY(0) scale(1); }
-        }
-        .modal-animate-in {
-            animation: modalPopIn 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-        @keyframes subtleFloat {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-4px); }
-        }
-        .float-subtle {
-            animation: subtleFloat 5s ease-in-out infinite;
-        }
-        @keyframes pulseRing {
-            0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.35); }
-            70% { box-shadow: 0 0 0 12px rgba(220, 38, 38, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
-        }
-        .winner-pulse {
-            animation: pulseRing 2.6s infinite;
+            background: #C5A880;
         }
     </style>
 </head>
-<body class="bg-obsidian text-stone-100 h-screen w-screen overflow-hidden flex flex-col justify-between relative selection:bg-red-900/50 selection:text-white">
-    <!-- Cinematic Opening Intro Animation -->
-    <div id="opening-curtain">
-        <span class="intro-kanji font-jp text-2xl sm:text-4xl text-red-500/90 mb-5 pl-[0.32em]">
-            日本料理
-        </span>
-        <div class="intro-line h-[1px] bg-gradient-to-r from-transparent via-red-600 to-transparent"></div>
-        <span class="font-brand text-xs sm:text-sm tracking-[0.45em] text-stone-400 mt-5 pl-[0.45em] opacity-80">
-            JAPANITA
-        </span>
-    </div>
-    
-    <!-- Subtle Falling Sakura Canvas Background -->
-    <canvas id="sakura-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
-    
-    <!-- Background Japanese Kanji Watermarks -->
-    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0 flex items-center justify-center">
-        <div class="kanji-watermark text-[22rem] sm:text-[30rem] md:text-[38rem] font-normal tracking-tighter">
-            幸運
+<body class="min-h-screen flex flex-col justify-between selection:bg-crimson selection:text-white relative">
+
+    <!-- Background Animated Canvas -->
+    <canvas id="sakuraCanvas" class="fixed inset-0 pointer-events-none z-0 opacity-20"></canvas>
+
+    <!-- Header Navigation -->
+    <header class="w-full border-b border-border bg-obsidian/90 backdrop-blur-md sticky top-0 z-40 py-4 px-6 md:px-12 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <div class="w-2.5 h-2.5 rounded-full bg-crimson shadow-[0_0_10px_#E50914]"></div>
+            <h1 class="text-xl md:text-2xl font-bold tracking-wider text-white font-cinzel select-none flex items-center gap-2">
+                <span>JAPANITA</span>
+                <span class="text-crimson font-light">|</span>
+                <span class="font-heebo font-normal text-lg md:text-xl text-gold">גפניטה</span>
+            </h1>
         </div>
-        <div class="kanji-watermark vertical-jp fixed top-12 right-6 md:right-14 text-5xl md:text-7xl tracking-[0.4em]">
-            特別抽選
-        </div>
-        <div class="kanji-watermark fixed bottom-10 left-8 md:left-16 text-7xl md:text-9xl">
-            雅
-        </div>
-    </div>
-    
-    <!-- Center Ambient Crimson Glow -->
-    <div id="hero-glow" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[340px] h-[340px] sm:w-[520px] sm:h-[520px] rounded-full ambient-glow z-0 transition-opacity duration-700"></div>
-    
-    <!-- Minimalist Top Navigation Bar -->
-    <header id="main-navbar" class="fixed top-0 inset-x-0 z-40 transition-all duration-700 opacity-0 -translate-y-4 pointer-events-none">
-        <div class="max-w-3xl mx-auto px-4 sm:px-8 pt-5 pb-3">
-            <nav class="lux-card px-6 py-3 flex items-center justify-between rounded-full border-white/[0.07] bg-black/75">
-                <button onclick="navigateTo('home')" class="flex items-center gap-3 group focus:outline-none text-right">
-                    <span class="font-brand text-lg sm:text-xl tracking-[0.22em] text-white group-hover:text-red-400 transition-colors">JAPANITA</span>
-                    <span class="hidden sm:inline-block w-[1px] h-3.5 bg-white/15"></span>
-                    <span class="hidden sm:inline-block text-xs text-stone-400 font-light tracking-wider">ג'פניטה</span>
-                </button>
-                <div class="flex items-center gap-3">
-                    <button onclick="navigateTo('home')" class="px-4 py-1.5 rounded-full text-xs font-light tracking-wide bg-white/[0.04] text-stone-300 border border-white/[0.08] hover:border-red-500/40 hover:text-white transition-all">
-                        מסך ראשי
-                    </button>
-                </div>
-            </nav>
+
+        <div class="flex items-center gap-4 text-xs font-mono text-muted">
+            <span class="px-2.5 py-1 rounded-full bg-surface border border-border flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span>מערכת פעילה 2026</span>
+            </span>
         </div>
     </header>
 
-    <!-- MAIN APPLICATION CONTAINER -->
-    <main class="relative z-10 flex-grow flex flex-col justify-center items-center w-full h-full overflow-hidden">
-        <!-- 1. HERO / SPLASH LANDING VIEW -->
-        <section id="view-home" class="page-view active visible h-full w-full flex-col items-center justify-center px-6 text-center select-none overflow-hidden">
-            <div class="max-w-xl mx-auto flex flex-col items-center">
-                <p class="reveal-item font-jp text-sm sm:text-base tracking-[0.55em] text-red-400/90 mb-5 pl-[0.55em]">
-                    特別抽選 • 日本
-                </p>
-                <h1 class="reveal-item delay-100 font-brand text-4xl sm:text-6xl md:text-7xl font-medium tracking-[0.26em] text-white pl-[0.26em] leading-tight">
-                    JAPANITA
-                </h1>
-                <p class="reveal-item delay-200 font-hebrew text-base sm:text-lg font-extralight tracking-[0.35em] text-stone-300 mt-3 pl-[0.35em]">
-                    ג׳פניטה
-                </p>
-                <div class="reveal-item delay-300 w-24 sm:w-32 h-[1px] bg-gradient-to-r from-transparent via-red-600 to-transparent my-8 sm:my-10"></div>
-                <div class="reveal-item delay-400 flex items-center justify-center">
-                    <button onclick="enterSite()" class="btn-crimson px-11 py-4 rounded-full text-sm sm:text-base font-normal tracking-widest text-white cursor-pointer">
-                        מימוש קוד כרטיס
-                    </button>
-                </div>
-            </div>
-        </section>
+    <!-- Main Container -->
+    <main class="flex-grow flex items-center justify-center p-4 md:p-8 z-10">
+        <div class="w-full max-w-xl">
 
-        <!-- 2. TICKET REDEMPTION PORTAL VIEW -->
-        <section id="view-redeem" class="page-view h-full w-full flex-col items-center justify-center px-6 text-center overflow-hidden">
-            <div class="max-w-lg w-full mx-auto space-y-6">
-                <div class="space-y-2">
-                    <p class="font-jp text-xs sm:text-sm tracking-[0.45em] text-red-400/90 pl-[0.45em]">
-                        特典引換
-                    </p>
-                    <h2 class="text-2xl sm:text-4xl font-light tracking-wide text-white">
-                        מימוש קוד כרטיס
-                    </h2>
-                    <p class="text-xs sm:text-sm font-extralight text-stone-400">
-                        הזינו את קוד המימוש שקיבלתם
-                    </p>
-                </div>
-                <!-- Step 1: Ticket Code Verification -->
-                <div id="redeem-step-1" class="lux-card p-6 sm:p-8 space-y-4 text-right">
-                    <label for="ticket-code-input" class="block text-xs text-stone-300 tracking-wide">
-                        קוד מימוש
-                    </label>
-                    <input
-                        type="text"
-                        id="ticket-code-input"
-                        onkeydown="if(event.key==='Enter'){event.preventDefault();verifyRedemptionCode();}"
-                        placeholder="לדוגמה: JAP-2026"
-                        class="lux-input w-full px-5 py-3.5 text-center text-sm sm:text-base font-medium tracking-[0.06em]"
-                    >
-                    <div id="redeem-step1-msg" class="hidden text-center text-xs py-1"></div>
-                    <button
-                        type="button"
-                        id="verify-code-btn"
-                        onclick="verifyRedemptionCode()"
-                        class="btn-crimson w-full py-3.5 rounded-full text-xs sm:text-sm font-normal tracking-widest text-white cursor-pointer"
-                    >
-                        אימות קוד כרטיס
-                    </button>
-                </div>
-                <!-- Step 2: Participant Details & Screenshot Verification -->
-                <form id="redeem-step-2" onsubmit="submitRedemptionForm(event)" class="hidden lux-card p-6 sm:p-8 space-y-4 text-right">
-                    <div class="flex items-center justify-between pb-2 border-b border-white/[0.06]">
-                        <span class="text-xs text-stone-400">קוד מאומת:</span>
-                        <span id="verified-code-badge" class="px-3 py-1 rounded-full text-xs font-brand tracking-wider bg-red-950/50 text-red-300 border border-red-700/30"></span>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                        <div>
-                            <label for="redeem-fname" class="block text-xs text-stone-300 mb-1.5">שם פרטי</label>
-                            <input type="text" id="redeem-fname" required placeholder="שם פרטי" class="lux-input w-full px-4 py-2.5 text-xs sm:text-sm">
+            <!-- Card Wrap -->
+            <div class="bg-card border border-border rounded-2xl p-6 md:p-10 shadow-2xl relative overflow-hidden backdrop-blur-sm">
+                <!-- Subtle luxury corner accent -->
+                <div class="absolute -top-12 -left-12 w-28 h-28 bg-crimson/10 rounded-full blur-2xl pointer-events-none"></div>
+                <div class="absolute -bottom-12 -right-12 w-28 h-28 bg-gold/10 rounded-full blur-2xl pointer-events-none"></div>
+
+                <!-- STEP 1: Code Verification -->
+                <div id="step1" class="space-y-6">
+                    <div class="text-center space-y-2">
+                        <div class="inline-flex items-center justify-center p-3 rounded-full bg-surface border border-border mb-2 text-gold">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/>
+                            </svg>
                         </div>
-                        <div>
-                            <label for="redeem-lname" class="block text-xs text-stone-300 mb-1.5">שם משפחה</label>
-                            <input type="text" id="redeem-lname" required placeholder="שם משפחה" class="lux-input w-full px-4 py-2.5 text-xs sm:text-sm">
+                        <h2 class="text-2xl md:text-3xl font-bold gold-gradient-text tracking-tight">אימות כרטיס הגרלה</h2>
+                        <p class="text-muted text-sm max-w-sm mx-auto">הזינו את קוד הכרטיס הייחודי שברשותכם להשתתפות בהגרלה</p>
+                    </div>
+
+                    <form id="verifyForm" onsubmit="handleVerify(event)" class="space-y-4">
+                        <div class="space-y-1.5">
+                            <label class="block text-xs font-medium text-gray-300">קוד כרטיס</label>
+                            <input 
+                                type="text" 
+                                id="ticketCodeInput" 
+                                placeholder="לדוגמה: GFN-FB53-LM7A"
+                                required 
+                                dir="ltr" 
+                                autocomplete="off"
+                                class="w-full bg-surface border border-border rounded-xl px-4 py-3.5 text-center text-lg md:text-xl font-mono tracking-widest text-white uppercase placeholder:text-gray-600 focus:outline-none gold-border-glow transition-all"
+                            />
                         </div>
-                    </div>
-                    <div>
-                        <label for="redeem-ic-phone" class="block text-xs text-stone-300 mb-1.5">מספר טלפון IC</label>
-                        <input type="text" id="redeem-ic-phone" required placeholder="מספר טלפון IC" class="lux-input w-full px-4 py-2.5 text-xs sm:text-sm">
-                    </div>
-                    <div>
-                        <label for="redeem-screenshot" class="block text-xs text-stone-300 mb-1.5">צילום מסך לאימות</label>
-                        <label for="redeem-screenshot" class="block p-4 rounded-2xl border border-dashed border-white/15 hover:border-red-500/45 bg-white/[0.02] text-center cursor-pointer transition-all">
-                            <span id="file-upload-label" class="block text-xs text-stone-200">לחץ לבחירת קובץ צילום מסך (PNG / JPG)</span>
-                            <span id="file-upload-sub" class="block text-[11px] text-stone-500 mt-1">הקובץ נשמר בצורה מאובטחת לצוות הניהול בלבד</span>
-                            <input type="file" id="redeem-screenshot" accept="image/*" required onchange="handleScreenshotSelect(event)" class="hidden">
-                        </label>
-                    </div>
-                    <div id="redeem-step2-msg" class="hidden text-center text-xs text-red-400 py-1"></div>
-                    <div class="flex items-center gap-3 pt-1">
-                        <button type="button" onclick="resetRedeemFlow()" class="px-5 py-3 rounded-full text-xs text-stone-400 hover:text-white bg-white/[0.04] border border-white/[0.08] transition-all">
-                            חזור
+
+                        <div id="verifyError" class="hidden p-3 rounded-xl bg-crimson/10 border border-crimson/30 text-crimson text-sm text-center"></div>
+
+                        <button 
+                            type="submit" 
+                            id="verifyBtn"
+                            class="w-full bg-crimson hover:bg-crimsonHover text-white font-medium py-3.5 px-6 rounded-xl transition-all duration-200 flex items-center justify-center gap-2 crimson-glow"
+                        >
+                            <span>המשך למימוש</span>
+                            <svg class="w-4 h-4 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                            </svg>
                         </button>
-                        <button type="submit" id="submit-redeem-btn" class="btn-crimson flex-grow py-3 rounded-full text-xs sm:text-sm tracking-widest text-white cursor-pointer">
-                            השלמת מימוש כרטיס
+                    </form>
+                </div>
+
+                <!-- STEP 2: Submission Details -->
+                <div id="step2" class="hidden space-y-6">
+                    <div class="flex items-center justify-between border-b border-border pb-4">
+                        <div>
+                            <span class="text-xs text-muted block">קוד מאומת</span>
+                            <span id="verifiedCodeBadge" class="font-mono text-gold font-bold tracking-wider text-base"></span>
+                        </div>
+                        <button onclick="resetToStep1()" class="text-xs text-muted hover:text-white transition-colors">
+                            החלף קוד
                         </button>
                     </div>
-                </form>
-                <!-- Step 3: Confirmation -->
-                <div id="redeem-step-3" class="hidden lux-card p-8 space-y-6 text-center border-white/10">
-                    <p class="text-lg sm:text-xl font-normal text-white tracking-wide">
-                        המימוש הושלם בהצלחה
-                    </p>
-                    <button type="button" onclick="resetRedeemFlow()" class="btn-crimson px-8 py-3 rounded-full text-xs tracking-widest text-white cursor-pointer">
-                        מימוש קוד נוסף
+
+                    <div class="text-center space-y-1">
+                        <h2 class="text-2xl font-bold text-white">פרטי רישום להגרלה</h2>
+                        <p class="text-muted text-xs">מלאו את הפרטים והעלו צילום מסך לאימות סופי</p>
+                    </div>
+
+                    <form id="detailsForm" onsubmit="handleRedeem(event)" class="space-y-4">
+                        <div class="space-y-1.5">
+                            <label class="block text-xs font-medium text-gray-300">שם מלא</label>
+                            <input 
+                                type="text" 
+                                id="fullNameInput" 
+                                placeholder="שם פרטי ומשפחה"
+                                required 
+                                class="w-full bg-surface border border-border rounded-xl px-4 py-3 text-white placeholder:text-gray-600 focus:outline-none gold-border-glow transition-all text-sm"
+                            />
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <label class="block text-xs font-medium text-gray-300">מספר טלפון ליצירת קשר</label>
+                            <input 
+                                type="tel" 
+                                id="phoneInput" 
+                                placeholder="050-0000000"
+                                required 
+                                dir="ltr"
+                                class="w-full bg-surface border border-border rounded-xl px-4 py-3 text-white placeholder:text-gray-600 focus:outline-none gold-border-glow transition-all text-sm text-right"
+                            />
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <label class="block text-xs font-medium text-gray-300">צילום מסך (הוכחת רכישה / שיתוף)</label>
+                            <div class="relative border-2 border-dashed border-border hover:border-gold/50 rounded-xl p-4 text-center cursor-pointer bg-surface/50 transition-all group">
+                                <input 
+                                    type="file" 
+                                    id="proofInput" 
+                                    accept="image/*" 
+                                    required 
+                                    onchange="handleImageSelect(event)"
+                                    class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                                />
+                                <div id="uploadPlaceholder" class="space-y-1">
+                                    <svg class="w-7 h-7 mx-auto text-muted group-hover:text-gold transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                    </svg>
+                                    <p class="text-xs text-gray-300 font-medium">לחצו להעלאת תמונה</p>
+                                    <p class="text-[10px] text-muted">PNG, JPG עד 10MB</p>
+                                </div>
+                                <div id="uploadPreview" class="hidden items-center justify-center gap-2">
+                                    <img id="previewImg" class="w-12 h-12 object-cover rounded-lg border border-border" src="" alt="תצוגה מקדימה" />
+                                    <span id="previewName" class="text-xs text-gold truncate max-w-[200px]"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="redeemError" class="hidden p-3 rounded-xl bg-crimson/10 border border-crimson/30 text-crimson text-sm text-center"></div>
+
+                        <button 
+                            type="submit" 
+                            id="redeemBtn"
+                            class="w-full bg-crimson hover:bg-crimsonHover text-white font-medium py-3.5 px-6 rounded-xl transition-all duration-200 flex items-center justify-center gap-2 crimson-glow"
+                        >
+                            <span>אישור והרשמה סופית</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- STEP 3: Success Screen -->
+                <div id="step3" class="hidden text-center space-y-6 py-4">
+                    <div class="w-16 h-16 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 rounded-full flex items-center justify-center mx-auto shadow-[0_0_20px_rgba(16,185,129,0.2)]">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                        </svg>
+                    </div>
+
+                    <div class="space-y-2">
+                        <h2 class="text-2xl font-bold text-white">ההרשמה נקלטה בהצלחה!</h2>
+                        <p class="text-muted text-sm">כרטיסך הוזן למאגר ההגרלה הרשמי של JAPANITA</p>
+                    </div>
+
+                    <div class="bg-surface border border-border rounded-xl p-4 text-right space-y-2 font-mono text-xs">
+                        <div class="flex justify-between py-1 border-b border-border/50">
+                            <span class="text-muted font-heebo">קוד כרטיס:</span>
+                            <span id="successCode" class="text-gold font-bold"></span>
+                        </div>
+                        <div class="flex justify-between py-1 border-b border-border/50">
+                            <span class="text-muted font-heebo">שם משתתף:</span>
+                            <span id="successName" class="text-white font-heebo"></span>
+                        </div>
+                        <div class="flex justify-between py-1 border-b border-border/50">
+                            <span class="text-muted font-heebo">טלפון:</span>
+                            <span id="successPhone" class="text-white"></span>
+                        </div>
+                        <div class="flex justify-between py-1">
+                            <span class="text-muted font-heebo">זמן רישום:</span>
+                            <span id="successDate" class="text-muted"></span>
+                        </div>
+                    </div>
+
+                    <button 
+                        onclick="resetToStep1()"
+                        class="w-full bg-surface hover:bg-surface/80 border border-border text-white text-sm py-3 px-6 rounded-xl transition-all"
+                    >
+                        מימוש כרטיס נוסף
                     </button>
                 </div>
+
             </div>
-        </section>
+
+        </div>
     </main>
 
-    <!-- Minimalist Bottom Footer -->
-    <footer id="main-footer" class="fixed bottom-3 inset-x-0 z-30 text-center pointer-events-none opacity-0 transition-opacity duration-500">
-        <p class="text-[11px] font-extralight text-stone-500 tracking-wide">
-            אתר זה נוסד על ידי mia.22345
-        </p>
+    <!-- Footer -->
+    <footer class="border-t border-border py-4 px-6 text-center text-xs text-muted z-10 bg-obsidian">
+        <span>© 2026 JAPANITA. כל הזכויות שמורות.</span>
     </footer>
 
-    <!-- MODAL 0: F1 ADMIN MANAGEMENT INTERFACE -->
-    <div id="modal-f1" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/88 backdrop-blur-md">
-        <div class="lux-card w-full max-w-3xl max-h-[90vh] flex flex-col border-red-900/35 bg-[#070707] overflow-hidden shadow-2xl shadow-black">
-            <!-- Modal Header -->
-            <div class="px-6 py-4 border-b border-white/[0.06] flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                    <span class="w-2 h-2 rounded-full bg-red-600"></span>
-                    <h3 class="text-sm sm:text-base font-normal tracking-wider text-white">ממשק ניהול • JAPANITA</h3>
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none bg-surface border border-border px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-sm">
+        <div id="toastDot" class="w-2 h-2 rounded-full bg-emerald-400"></div>
+        <span id="toastMsg" class="text-white font-medium"></span>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- F1: ADMIN MANAGEMENT MODAL -->
+    <!-- ========================================== -->
+    <div id="f1Modal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-card border border-border w-full max-w-4xl max-h-[90vh] rounded-2xl flex flex-col shadow-2xl overflow-hidden">
+            
+            <!-- Auth Screen -->
+            <div id="f1Auth" class="p-8 max-w-md mx-auto w-full text-center space-y-4 my-auto">
+                <div class="w-12 h-12 rounded-xl bg-surface border border-border flex items-center justify-center mx-auto text-gold">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                    </svg>
                 </div>
-                <button onclick="closeModal('modal-f1')" class="px-3 py-1 rounded-full text-xs text-stone-400 hover:text-white bg-white/[0.04] hover:bg-white/[0.1] transition-all">
-                    סגור (ESC)
-                </button>
-            </div>
-            <!-- Modal Body -->
-            <div class="p-6 overflow-y-auto space-y-6">
-                <!-- Auth Gate -->
-                <form id="f1-auth-form" onsubmit="authenticatePanel(event, 'f1')" class="max-w-sm mx-auto py-10 space-y-5 text-center">
-                    <span class="font-jp text-2xl text-red-500/80 block">管理</span>
-                    <p class="text-xs sm:text-sm font-light text-stone-300">הזן קוד גישה לפתיחת ממשק הניהול</p>
-                    <input type="password" id="f1-pass-input" required placeholder="קוד גישה" class="lux-input w-full px-5 py-3 text-center text-sm tracking-widest">
-                    <div id="f1-auth-error" class="hidden text-xs text-red-400"></div>
-                    <button type="submit" class="btn-crimson w-full py-3 rounded-full text-xs sm:text-sm tracking-widest text-white">
-                        אימות ופתיחה
-                    </button>
+                <h3 class="text-xl font-bold text-white">ניהול מאגר כרטיסים</h3>
+                <p class="text-xs text-muted">הזינו קוד גישה מנהל</p>
+                <form onsubmit="handleF1Login(event)" class="space-y-3">
+                    <input 
+                        type="password" 
+                        id="f1PassInput" 
+                        placeholder="קוד גישה" 
+                        required 
+                        dir="ltr"
+                        class="w-full bg-surface border border-border rounded-xl px-4 py-3 text-center text-white focus:outline-none gold-border-glow text-sm"
+                    />
+                    <div id="f1AuthError" class="text-crimson text-xs hidden">קוד גישה שגוי</div>
+                    <div class="flex gap-2">
+                        <button type="submit" class="flex-1 bg-crimson hover:bg-crimsonHover text-white py-2.5 rounded-xl text-sm transition-colors">כניסה</button>
+                        <button type="button" onclick="closeF1()" class="px-4 bg-surface hover:bg-surface/80 border border-border text-white py-2.5 rounded-xl text-sm">ביטול</button>
+                    </div>
                 </form>
-                <!-- Authenticated Admin Dashboard -->
-                <div id="f1-dashboard" class="hidden space-y-6">
-                    <!-- Generate Random Code Card -->
-                    <div class="p-5 rounded-2xl bg-white/[0.02] border border-white/[0.06] space-y-4">
-                        <div class="flex flex-wrap items-center justify-between gap-3">
-                            <div>
-                                <h4 class="text-sm text-white font-normal">יצירת קוד מימוש חדש</h4>
-                                <p class="text-[11px] text-stone-400 mt-0.5">המערכת מייצרת קוד אקראי ייחודי ושומרת אותו מיידית</p>
-                            </div>
-                            <button type="button" onclick="createTicketCode(event)" class="btn-crimson px-6 py-2.5 rounded-full text-xs tracking-wider text-white cursor-pointer">
-                                צור קוד חדש
-                            </button>
-                        </div>
-                        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/[0.05]">
-                            <span class="text-xs text-stone-400">קוד אחרון שנוצר:</span>
-                            <span id="f1-generated-code-preview" class="px-4 py-1.5 rounded-full font-brand text-xs tracking-[0.2em] bg-white/[0.03] border border-white/10 text-stone-300">
-                                ---
-                            </span>
-                        </div>
-                        <div id="f1-action-msg" class="hidden text-xs text-emerald-400 text-right"></div>
-                    </div>
-                    <!-- Codes Inventory -->
-                    <div class="p-5 rounded-2xl bg-white/[0.02] border border-white/[0.06] space-y-3">
-                        <div class="flex items-center justify-between">
-                            <h4 class="text-xs sm:text-sm text-white font-normal">קודים במערכת</h4>
-                            <span id="f1-codes-count" class="text-xs text-stone-400">0</span>
-                        </div>
-                        <div id="f1-codes-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 max-h-48 overflow-y-auto pr-1"></div>
-                        <div class="pt-3 border-t border-white/[0.05] flex flex-wrap items-center justify-between gap-2">
-                            <span class="text-[10px] text-stone-500">רשימת הקודים הפעילים והמומשים במערכת</span>
-                            <button type="button" onclick="resetLocalData()" class="px-3.5 py-1.5 rounded-full text-[11px] text-stone-400 hover:text-red-400 bg-white/[0.03] border border-white/10 hover:border-red-500/40 transition-all">
-                                איפוס כל הנתונים
-                            </button>
-                        </div>
-                    </div>
-                    <!-- Redemptions & Proof Screenshots -->
-                    <div class="p-5 rounded-2xl bg-white/[0.02] border border-white/[0.06] space-y-3">
-                        <div class="flex items-center justify-between">
-                            <h4 class="text-xs sm:text-sm text-white font-normal">מימושים מאומתים וצילומי מסך</h4>
-                            <span id="f1-redemptions-count" class="text-xs text-stone-400">0</span>
-                        </div>
-                        <div id="f1-redemptions-list" class="space-y-2.5 max-h-60 overflow-y-auto pr-1"></div>
-                    </div>
-                </div>
             </div>
-        </div>
-    </div>
 
-    <!-- MODAL 1: F9 WINNER SELECTION INTERFACE -->
-    <div id="modal-f9" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/88 backdrop-blur-md">
-        <div class="lux-card w-full max-w-4xl max-h-[90vh] flex flex-col border-red-900/35 bg-[#070707] overflow-hidden shadow-2xl shadow-black">
-            <!-- Modal Header -->
-            <div class="px-6 py-4 border-b border-white/[0.06] flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                    <span class="w-2 h-2 rounded-full bg-red-600"></span>
-                    <h3 class="text-sm sm:text-base font-normal tracking-wider text-white">מערכת בחירת זוכה • JAPANITA</h3>
-                </div>
-                <button onclick="closeModal('modal-f9')" class="px-3 py-1 rounded-full text-xs text-stone-400 hover:text-white bg-white/[0.04] hover:bg-white/[0.1] transition-all">
-                    סגור (ESC)
-                </button>
-            </div>
-            <!-- Modal Body -->
-            <div class="p-6 overflow-y-auto space-y-6">
-                <!-- Auth Gate -->
-                <form id="f9-auth-form" onsubmit="authenticatePanel(event, 'f9')" class="max-w-sm mx-auto py-10 space-y-5 text-center">
-                    <span class="font-jp text-2xl text-red-500/80 block">抽選</span>
-                    <p class="text-xs sm:text-sm font-light text-stone-300">הזן קוד גישה לפתיחת מערכת בחירת הזוכה</p>
-                    <input type="password" id="f9-pass-input" required placeholder="קוד גישה" class="lux-input w-full px-5 py-3 text-center text-sm tracking-widest">
-                    <div id="f9-auth-error" class="hidden text-xs text-red-400"></div>
-                    <button type="submit" class="btn-crimson w-full py-3 rounded-full text-xs sm:text-sm tracking-widest text-white">
-                        אימות ופתיחה
+            <!-- Dashboard Content -->
+            <div id="f1Content" class="hidden flex-col h-full max-h-[90vh]">
+                <!-- Header -->
+                <div class="p-5 border-b border-border flex items-center justify-between bg-surface/50">
+                    <div class="flex items-center gap-3">
+                        <div class="w-2.5 h-2.5 rounded-full bg-gold"></div>
+                        <h3 class="font-bold text-lg text-white">ניהול כרטיסים ומימושים</h3>
+                    </div>
+                    <button onclick="closeF1()" class="text-muted hover:text-white p-1 rounded-lg">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                     </button>
+                </div>
+
+                <!-- Tabs & Controls -->
+                <div class="p-5 border-b border-border bg-surface/20 flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex gap-2">
+                        <button id="tabCodesBtn" onclick="switchF1Tab('codes')" class="px-4 py-2 rounded-xl text-xs font-medium bg-crimson text-white">מאגר קודים (<span id="totalCodesCount">0</span>)</button>
+                        <button id="tabSubmissionsBtn" onclick="switchF1Tab('submissions')" class="px-4 py-2 rounded-xl text-xs font-medium bg-surface text-muted hover:text-white border border-border">משתתפים שמומשו (<span id="totalSubmissionsCount">0</span>)</button>
+                    </div>
+
+                    <!-- Create Code Tool -->
+                    <div class="flex items-center gap-2 w-full md:w-auto">
+                        <input 
+                            type="text" 
+                            id="newCustomCodeInput" 
+                            placeholder="קוד חדש (או השאר ריק לאקראי)" 
+                            dir="ltr"
+                            class="bg-surface border border-border rounded-xl px-3 py-2 text-xs font-mono text-white placeholder:text-gray-600 focus:outline-none uppercase w-full md:w-56"
+                        />
+                        <button 
+                            onclick="adminCreateCode()" 
+                            class="bg-gold hover:bg-goldLight text-black font-semibold px-4 py-2 rounded-xl text-xs transition-colors whitespace-nowrap"
+                        >
+                            + הוסף קוד
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tab 1: Codes Table -->
+                <div id="tabCodes" class="p-5 overflow-y-auto flex-grow space-y-4">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right text-xs">
+                            <thead>
+                                <tr class="text-muted border-b border-border pb-2">
+                                    <th class="py-2 px-3 font-medium">קוד כרטיס</th>
+                                    <th class="py-2 px-3 font-medium">סטטוס</th>
+                                    <th class="py-2 px-3 font-medium">תאריך יצירה</th>
+                                    <th class="py-2 px-3 font-medium">פעולות</th>
+                                </tr>
+                            </thead>
+                            <tbody id="codesTableBody" class="divide-y divide-border/50 font-mono">
+                                <!-- Dynamic Render -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Submissions Table -->
+                <div id="tabSubmissions" class="p-5 overflow-y-auto flex-grow space-y-4 hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right text-xs">
+                            <thead>
+                                <tr class="text-muted border-b border-border pb-2">
+                                    <th class="py-2 px-3 font-medium font-heebo">שם מלא</th>
+                                    <th class="py-2 px-3 font-medium font-heebo">טלפון</th>
+                                    <th class="py-2 px-3 font-medium">קוד</th>
+                                    <th class="py-2 px-3 font-medium font-heebo">תאריך רישום</th>
+                                    <th class="py-2 px-3 font-medium font-heebo">הוכחה</th>
+                                </tr>
+                            </thead>
+                            <tbody id="submissionsTableBody" class="divide-y divide-border/50">
+                                <!-- Dynamic Render -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- F9: WINNER SELECTION MODAL -->
+    <!-- ========================================== -->
+    <div id="f9Modal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-card border border-border w-full max-w-lg rounded-2xl flex flex-col shadow-2xl overflow-hidden p-6 md:p-8 space-y-6">
+            
+            <!-- F9 Auth -->
+            <div id="f9Auth" class="text-center space-y-4">
+                <div class="w-12 h-12 rounded-xl bg-surface border border-border flex items-center justify-center mx-auto text-crimson">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
+                </div>
+                <h3 class="text-xl font-bold text-white">הגרלת זוכה רשמי</h3>
+                <p class="text-xs text-muted">הזן קוד אבטחה להגרלה</p>
+                <form onsubmit="handleF9Login(event)" class="space-y-3">
+                    <input 
+                        type="password" 
+                        id="f9PassInput" 
+                        placeholder="קוד אימות" 
+                        required 
+                        dir="ltr"
+                        class="w-full bg-surface border border-border rounded-xl px-4 py-3 text-center text-white focus:outline-none gold-border-glow text-sm"
+                    />
+                    <div id="f9AuthError" class="text-crimson text-xs hidden">קוד שגוי</div>
+                    <div class="flex gap-2">
+                        <button type="submit" class="flex-1 bg-crimson hover:bg-crimsonHover text-white py-2.5 rounded-xl text-sm">אימות</button>
+                        <button type="button" onclick="closeF9()" class="px-4 bg-surface border border-border text-white py-2.5 rounded-xl text-sm">ביטול</button>
+                    </div>
                 </form>
-                <!-- Authenticated Winner Dashboard -->
-                <div id="f9-dashboard" class="hidden space-y-6">
-                    <!-- Summary Metrics -->
-                    <div class="grid grid-cols-2 gap-4">
-                        <div class="p-4 rounded-2xl bg-white/[0.02] border border-white/[0.06] text-center">
-                            <span class="block text-[11px] text-stone-400">משתתפים ייחודיים</span>
-                            <span id="f9-total-participants" class="text-xl sm:text-2xl font-light text-white mt-1 block">0</span>
-                        </div>
-                        <div class="p-4 rounded-2xl bg-white/[0.02] border border-white/[0.06] text-center">
-                            <span class="block text-[11px] text-stone-400">רשומות זכאיות במערכת</span>
-                            <span id="f9-total-entries" class="text-xl sm:text-2xl font-light text-red-400 mt-1 block">0</span>
-                        </div>
+            </div>
+
+            <!-- F9 Content -->
+            <div id="f9Content" class="hidden space-y-6">
+                <div class="flex items-center justify-between border-b border-border pb-3">
+                    <h3 class="font-bold text-white">מערכת קביעת זוכה</h3>
+                    <button onclick="closeF9()" class="text-muted hover:text-white">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+
+                <div id="winnerStatusCard" class="p-4 rounded-xl bg-surface border border-border text-center space-y-2">
+                    <span class="text-xs text-muted block">סטטוס הגרלה</span>
+                    <div id="winnerDisplay" class="text-gold font-bold text-lg">טרם נקבע זוכה</div>
+                </div>
+
+                <div class="space-y-3">
+                    <button 
+                        onclick="drawRandomWinner()" 
+                        class="w-full bg-gold hover:bg-goldLight text-black font-bold py-3 rounded-xl text-sm transition-colors"
+                    >
+                        ביצוע הגרלה אקראית מהמאגר
+                    </button>
+
+                    <div class="relative flex py-1 items-center">
+                        <div class="flex-grow border-t border-border"></div>
+                        <span class="flex-shrink mx-3 text-[10px] text-muted">או קביעה ידנית</span>
+                        <div class="flex-grow border-t border-border"></div>
                     </div>
-                    <!-- Winner Draw Action / Locked Winner Result -->
-                    <div class="p-6 rounded-2xl bg-white/[0.02] border border-red-900/30 text-center space-y-4">
-                        <div id="f9-draw-action" class="space-y-4">
-                            <p class="text-xs sm:text-sm font-light text-stone-300">
-                                בחירה אקראית מתוך כלל הרשומות המאומתות שנשמרו במערכת
-                            </p>
-                            <div id="f9-rolling-box" class="hidden py-3 px-5 rounded-full bg-red-950/30 border border-red-700/30 inline-block">
-                                <span id="f9-rolling-name" class="text-xs sm:text-sm text-red-200 tracking-wide">בוחר זוכה...</span>
-                            </div>
-                            <div>
-                                <button type="button" id="pick-winner-btn" onclick="startWinnerDraw()" class="btn-crimson px-10 py-3.5 rounded-full text-sm tracking-widest text-white cursor-pointer">
-                                    בחר זוכה
-                                </button>
-                            </div>
-                        </div>
-                        <div id="f9-winner-result" class="hidden p-5 rounded-2xl bg-red-950/20 border border-red-600/40 winner-pulse space-y-2.5 text-center">
-                            <span class="inline-block px-3.5 py-1 rounded-full text-[11px] bg-red-900/50 text-red-200 border border-red-500/30">
-                                תוצאת הבחירה נשמרה וננעלה
-                            </span>
-                            <h4 id="win-full-name" class="text-xl sm:text-2xl font-normal text-white pt-1"></h4>
-                            <div class="flex flex-wrap items-center justify-center gap-3 text-xs text-stone-300">
-                                <span>כרטיס: <strong id="win-ticket-code" class="font-brand text-red-400"></strong></span>
-                                <span>•</span>
-                                <span id="win-entry-count"></span>
-                                <span>•</span>
-                                <span>מזהה: <strong id="win-participant-id" class="font-mono text-stone-200"></strong></span>
-                            </div>
-                            <p id="win-record-details" class="text-[11px] text-stone-400"></p>
-                            <p id="win-timestamp" class="text-[11px] text-stone-500"></p>
-                            <div id="win-screenshot-container" class="hidden pt-2">
-                                <img id="win-screenshot-img" src="" alt="תמונת הזוכה" class="max-h-56 mx-auto rounded-xl border border-white/15 object-contain">
-                            </div>
-                            <div class="pt-2">
-                                <button type="button" onclick="unlockAndResetWinner()" class="px-4 py-1.5 rounded-full text-[11px] text-stone-400 hover:text-white bg-white/[0.04] border border-white/10 transition-all">
-                                    שחרר נעילה ואיפוס בחירה
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Participants Search & Table -->
-                    <div class="space-y-3">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <h4 class="text-xs sm:text-sm text-white font-normal">רשימת המשתתפים הרשומים</h4>
-                            <input
-                                type="text"
-                                id="f9-search-input"
-                                oninput="renderParticipantsTable()"
-                                placeholder="חיפוש לפי שם פרטי, משפחה או מזהה..."
-                                class="lux-input px-4 py-2 text-xs w-full sm:w-72"
-                            >
-                        </div>
-                        <div class="overflow-x-auto rounded-2xl border border-white/[0.06] bg-white/[0.015]">
-                            <table class="w-full text-right text-xs sm:text-sm">
-                                <thead class="bg-white/[0.03] text-stone-400 border-b border-white/[0.06] text-xs">
-                                    <tr>
-                                        <th class="py-3.5 px-4 font-normal">שם המשתתף</th>
-                                        <th class="py-3.5 px-4 font-normal">שם משפחה</th>
-                                        <th class="py-3.5 px-4 font-normal">מספר כרטיסים / כניסות</th>
-                                        <th class="py-3.5 px-4 font-normal">מזהה משתתף</th>
-                                        <th class="py-3.5 px-4 font-normal">מספר רשומות במערכת</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="f9-participants-tbody" class="divide-y divide-white/[0.05] text-stone-200 font-light">
-                                    <tr>
-                                        <td colspan="5" class="py-8 text-center text-stone-500 text-xs">טוען נתונים...</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
+
+                    <div class="space-y-2">
+                        <select id="manualWinnerSelect" class="w-full bg-surface border border-border rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none">
+                            <option value="">בחר משתתף מהרשימה...</option>
+                        </select>
+                        <button 
+                            onclick="setManualWinner()" 
+                            class="w-full bg-surface hover:bg-surface/80 border border-border text-white py-2.5 rounded-xl text-xs"
+                        >
+                            קבע זוכה נבחר
+                        </button>
                     </div>
                 </div>
             </div>
+
         </div>
     </div>
 
-    <!-- Screenshot Preview Modal -->
-    <div id="modal-screenshot" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-black/90 backdrop-blur-md" onclick="closeModal('modal-screenshot')">
-        <div class="lux-card p-4 max-w-lg w-full text-center space-y-3" onclick="event.stopPropagation()">
-            <div class="flex items-center justify-between px-2">
-                <span id="preview-img-title" class="text-xs text-stone-300">צילום מסך לאימות</span>
-                <button onclick="closeModal('modal-screenshot')" class="text-xs text-stone-400 hover:text-white">סגור</button>
-            </div>
-            <img id="preview-img-el" src="" alt="אימות" class="max-h-[70vh] mx-auto rounded-xl border border-white/10">
-        </div>
+    <!-- Image Preview Lightbox -->
+    <div id="imgModal" class="fixed inset-0 bg-black/90 z-50 hidden flex items-center justify-center p-4" onclick="this.classList.add('hidden')">
+        <img id="modalImgTag" src="" class="max-w-full max-h-[85vh] rounded-xl border border-border object-contain shadow-2xl" />
     </div>
 
-    <!-- Application Logic -->
-    <script type="module">
-        const VAULT_GET = "https://ntfy.sh/japanita_vault_prod_2026/raw";
-        const VAULT_SET = "https://ntfy.sh/japanita_vault_prod_2026";
-        const LS_KEY = 'japanita_state_v4';
+    <!-- ========================================== -->
+    <!-- APPLICATION JAVASCRIPT LOGIC -->
+    <!-- ========================================== -->
+    <script>
+        // State Keys & Constants
+        const F1_PASS = "Japanita817213";
+        const F9_PASS = "mafuyama1245";
+        const STORAGE_KEY = "japanita_state_v4";
+        const SYNC_URL = "https://ntfy.sh/japanita_vault_prod_2026";
 
-        let liveTicketCodes = [];
-        let liveRedemptions = [];
-        let lockedWinnerRecord = null;
-        let deletedCodesSet = new Set();
-        let currentView = 'home';
-        let verifiedTicketCode = null;
-        let selectedScreenshotDataUrl = null;
-        let isF1Authorized = false;
-        let isF9Authorized = false;
-        let isSaving = false;
+        // Memory State
+        let appState = {
+            codes: [
+                { code: "GFN-FB53-LM7A", status: "available", createdAt: "2026-01-01 12:00", redeemedAt: null }
+            ],
+            submissions: [],
+            lockedWinner: null
+        };
 
-        const F1_ACCESS_CODE = "Japanita817213";
-        const F9_ACCESS_CODE = "mafuyama1245";
+        let currentVerifiedCode = null;
+        let selectedProofBase64 = null;
 
-        function escHtml(str) {
-            return String(str || '').replace(/[&<>"']/g, ch => ({
-                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-            }[ch]));
-        }
-
-        async function fetchSharedState() {
-            try {
-                const res = await fetch(`${VAULT_GET}?t=${Date.now()}`, { cache: 'no-store' });
-                if (res.ok) {
-                    const text = await res.text();
-                    if (text && text.trim().startsWith('{')) {
-                        const data = JSON.parse(text);
-                        if (data && Array.isArray(data.ticketCodes)) {
-                            liveTicketCodes = data.ticketCodes;
-                            liveRedemptions = Array.isArray(data.redemptions) ? data.redemptions : [];
-                            lockedWinnerRecord = data.winner || null;
-                            deletedCodesSet = new Set(Array.isArray(data.deletedCodes) ? data.deletedCodes : []);
-                            try { localStorage.setItem(LS_KEY, JSON.stringify(data)); } catch(e){}
-                            return true;
-                        }
-                    }
-                }
-            } catch (err) {}
-
-            try {
-                const local = localStorage.getItem(LS_KEY);
-                if (local) {
-                    const data = JSON.parse(local);
-                    liveTicketCodes = Array.isArray(data.ticketCodes) ? data.ticketCodes : [];
-                    liveRedemptions = Array.isArray(data.redemptions) ? data.redemptions : [];
-                    lockedWinnerRecord = data.winner || null;
-                    deletedCodesSet = new Set(Array.isArray(data.deletedCodes) ? data.deletedCodes : []);
-                    return true;
-                }
-            } catch(e) {}
-            return false;
-        }
-
-        async function pushSharedState() {
-            if (isSaving) return;
-            isSaving = true;
-            const payload = {
-                ticketCodes: liveTicketCodes,
-                redemptions: liveRedemptions,
-                winner: lockedWinnerRecord,
-                deletedCodes: Array.from(deletedCodesSet),
-                updatedAt: new Date().toISOString()
-            };
-            const rawJson = JSON.stringify(payload);
-
-            try { localStorage.setItem(LS_KEY, rawJson); } catch(e){}
-
-            try {
-                await fetch(VAULT_SET, {
-                    method: 'POST',
-                    headers: { 'Title': 'sync' },
-                    body: rawJson
-                });
-            } catch (err) {
-            } finally {
-                isSaving = false;
-            }
-        }
-
-        async function initSyncEngine() {
-            const loaded = await fetchSharedState();
-            if (!loaded && liveTicketCodes.length === 0) {
-                liveTicketCodes = ['GFN-FB53-LM7A'].map(code => ({
-                    id: code,
-                    code: code,
-                    used: false,
-                    createdAt: new Date().toISOString()
-                }));
-                await pushSharedState();
-            }
-            if (isF1Authorized) renderF1Dashboard();
-            if (isF9Authorized) renderF9Dashboard();
-        }
-
-        setInterval(async () => {
-            if (!isSaving) {
-                const changed = await fetchSharedState();
-                if (changed) {
-                    if (isF1Authorized) renderF1Dashboard();
-                    if (isF9Authorized) renderF9Dashboard();
-                }
-            }
-        }, 2200);
-
-        // ==========================================
-        // 1. PAGE NAVIGATION
-        // ==========================================
+        // Init App
         window.addEventListener('DOMContentLoaded', () => {
-            initSyncEngine();
-            const curtain = document.getElementById('opening-curtain');
-            setTimeout(() => {
-                if (curtain) curtain.classList.add('fade-out');
-                document.querySelectorAll('#view-home .reveal-item').forEach(el => el.classList.add('is-visible'));
-            }, 1450);
+            initSakura();
+            loadLocalState();
+            syncPullBackground();
+
+            // Keyboard Shortcuts
+            window.addEventListener('keydown', (e) => {
+                if (e.key === 'F1') {
+                    e.preventDefault();
+                    openF1();
+                } else if (e.key === 'F9') {
+                    e.preventDefault();
+                    openF9();
+                } else if (e.key === 'Escape') {
+                    closeF1();
+                    closeF9();
+                    document.getElementById('imgModal').classList.add('hidden');
+                }
+            });
         });
 
-        function enterSite() {
-            navigateTo('redeem');
-        }
-
-        function navigateTo(viewName) {
-            if (viewName === currentView) return;
-            const oldView = document.getElementById(`view-${currentView}`);
-            const newView = document.getElementById(`view-${viewName}`);
-            const navbar = document.getElementById('main-navbar');
-            const footer = document.getElementById('main-footer');
-            const heroGlow = document.getElementById('hero-glow');
-            if (!newView) return;
-
-            if (oldView) oldView.classList.remove('visible');
-            setTimeout(() => {
-                if (oldView) oldView.classList.remove('active');
-                newView.classList.add('active');
-                void newView.offsetWidth;
-                newView.classList.add('visible');
-                currentView = viewName;
-
-                if (viewName === 'home') {
-                    navbar.classList.add('opacity-0', '-translate-y-4', 'pointer-events-none');
-                    navbar.classList.remove('opacity-100', 'translate-y-0', 'pointer-events-auto');
-                    footer.classList.add('opacity-0', 'pointer-events-none');
-                    footer.classList.remove('opacity-100', 'pointer-events-auto');
-                    heroGlow.style.opacity = '1';
-                } else {
-                    navbar.classList.remove('opacity-0', '-translate-y-4', 'pointer-events-none');
-                    navbar.classList.add('opacity-100', 'translate-y-0', 'pointer-events-auto');
-                    footer.classList.remove('opacity-0', 'pointer-events-none');
-                    footer.classList.add('opacity-100', 'pointer-events-auto');
-                    heroGlow.style.opacity = '0.45';
-                    setTimeout(() => document.getElementById('ticket-code-input')?.focus(), 100);
-                }
-            }, 320);
-        }
-        window.enterSite = enterSite;
-        window.navigateTo = navigateTo;
-
         // ==========================================
-        // 2. REDEMPTION FLOW
+        // LOCAL & NETWORK SYNCHRONIZATION
         // ==========================================
-        async function verifyRedemptionCode() {
-            const inputEl = document.getElementById('ticket-code-input');
-            const msgEl = document.getElementById('redeem-step1-msg');
-            const btn = document.getElementById('verify-code-btn');
-            
-            const rawCode = inputEl.value.trim().toUpperCase().replace(/\s+/g, '');
-
-            if (!rawCode) {
-                showRedeemMsg(msgEl, 'אנא הזן קוד כרטיס.', true);
-                return;
-            }
-
-            btn.disabled = true;
-            btn.textContent = 'מאמת...';
-
+        function loadLocalState() {
             try {
-                await fetchSharedState();
-                const codeData = liveTicketCodes.find(c => c.code.trim().toUpperCase() === rawCode);
-
-                if (!codeData) {
-                    showRedeemMsg(msgEl, 'קוד הכרטיס שהוזן אינו קיים במערכת.', true);
-                    return;
+                const local = localStorage.getItem(STORAGE_KEY);
+                if (local) {
+                    const parsed = JSON.parse(local);
+                    if (parsed && Array.isArray(parsed.codes)) {
+                        appState = parsed;
+                    }
                 }
-
-                if (codeData.used) {
-                    showRedeemMsg(msgEl, 'קוד כרטיס זה כבר מומש בעבר.', true);
-                    return;
-                }
-
-                verifiedTicketCode = codeData.code;
-                msgEl.classList.add('hidden');
-                document.getElementById('verified-code-badge').textContent = codeData.code;
-                document.getElementById('redeem-step-1').classList.add('hidden');
-                document.getElementById('redeem-step-2').classList.remove('hidden');
             } catch (err) {
-                showRedeemMsg(msgEl, 'אירעה שגיאה בבדיקת הקוד. נסה שוב.', true);
-            } finally {
-                btn.disabled = false;
-                btn.textContent = 'אימות קוד כרטיס';
+                console.warn('Local load issue:', err);
             }
         }
 
-        function showRedeemMsg(el, text, isError) {
-            el.textContent = text;
-            el.className = `text-center text-xs py-1 ${isError ? 'text-red-400' : 'text-emerald-400'}`;
-            el.classList.remove('hidden');
+        function saveLocalState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (err) {
+                console.warn('Local save issue:', err);
+            }
         }
 
-        function handleScreenshotSelect(event) {
-            const file = event.target.files[0];
-            const labelEl = document.getElementById('file-upload-label');
-            const subEl = document.getElementById('file-upload-sub');
-            if (!file) {
-                selectedScreenshotDataUrl = null;
+        async function syncPushBackground() {
+            saveLocalState();
+            try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 2000);
+
+                await fetch(SYNC_URL, {
+                    method: 'POST',
+                    headers: { 'Title': 'STATE_SYNC', 'Priority': 'high' },
+                    body: JSON.stringify(appState),
+                    signal: controller.signal
+                });
+                clearTimeout(timeoutId);
+            } catch (err) {
+                // Non-blocking background sync
+            }
+        }
+
+        async function syncPullBackground() {
+            try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 1500);
+
+                const res = await fetch(`${SYNC_URL}/json?poll=1`, {
+                    signal: controller.signal,
+                    headers: { 'Accept': 'application/json' }
+                });
+                clearTimeout(timeoutId);
+
+                if (!res.ok) return;
+                const text = await res.text();
+                if (!text.trim()) return;
+
+                const lines = text.trim().split('\n');
+                for (let i = lines.length - 1; i >= 0; i--) {
+                    try {
+                        const obj = JSON.parse(lines[i]);
+                        if (obj.event === 'message' && obj.message) {
+                            const data = JSON.parse(obj.message);
+                            if (data && Array.isArray(data.codes)) {
+                                mergeRemoteState(data);
+                                break;
+                            }
+                        }
+                    } catch (e) {}
+                }
+            } catch (err) {
+                // Failsafe: Continue smoothly using local cache
+            }
+        }
+
+        function mergeRemoteState(remote) {
+            if (!remote || !Array.isArray(remote.codes)) return;
+
+            // Merge codes list
+            const localCodeMap = new Map(appState.codes.map(c => [c.code, c]));
+            remote.codes.forEach(rc => {
+                if (!localCodeMap.has(rc.code)) {
+                    localCodeMap.set(rc.code, rc);
+                } else {
+                    const existing = localCodeMap.get(rc.code);
+                    if (rc.status === 'redeemed' && existing.status === 'available') {
+                        localCodeMap.set(rc.code, rc);
+                    }
+                }
+            });
+            appState.codes = Array.from(localCodeMap.values());
+
+            // Merge submissions
+            const subMap = new Map(appState.submissions.map(s => [s.code, s]));
+            if (Array.isArray(remote.submissions)) {
+                remote.submissions.forEach(rs => {
+                    if (!subMap.has(rs.code)) subMap.set(rs.code, rs);
+                });
+            }
+            appState.submissions = Array.from(subMap.values());
+
+            if (remote.lockedWinner) {
+                appState.lockedWinner = remote.lockedWinner;
+            }
+
+            saveLocalState();
+            renderF1Tables();
+            updateF9View();
+        }
+
+        // ==========================================
+        // USER VERIFICATION & REDEEM STEPS
+        // ==========================================
+        async function handleVerify(e) {
+            e.preventDefault();
+            const btn = document.getElementById('verifyBtn');
+            const errDiv = document.getElementById('verifyError');
+            const input = document.getElementById('ticketCodeInput');
+            const codeVal = input.value.trim().toUpperCase().replace(/\s+/g, '');
+
+            errDiv.classList.add('hidden');
+            btn.disabled = true;
+            btn.innerHTML = `<span class="inline-block animate-spin mr-2">◌</span> מאמת...`;
+
+            // Rapid background sync check
+            await syncPullBackground();
+
+            const match = appState.codes.find(c => c.code.toUpperCase() === codeVal);
+
+            btn.disabled = false;
+            btn.innerHTML = `<span>המשך למימוש</span><svg class="w-4 h-4 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>`;
+
+            if (!match) {
+                errDiv.textContent = "קוד הכרטיס שהוזן אינו קיים במערכת";
+                errDiv.classList.remove('hidden');
                 return;
             }
-            labelEl.textContent = `נבחר קובץ: ${file.name}`;
-            subEl.textContent = 'מעבד את צילום המסך בצורה מאובטחת...';
+
+            if (match.status === 'redeemed') {
+                errDiv.textContent = `קוד זה כבר מומש בעבר בתאריך ${match.redeemedAt || ''}`;
+                errDiv.classList.remove('hidden');
+                return;
+            }
+
+            // Valid Code
+            currentVerifiedCode = match.code;
+            document.getElementById('verifiedCodeBadge').textContent = currentVerifiedCode;
+            document.getElementById('step1').classList.add('hidden');
+            document.getElementById('step2').classList.remove('hidden');
+        }
+
+        function handleImageSelect(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
             const reader = new FileReader();
-            reader.onload = function(e) {
-                const img = new Image();
-                img.onload = function() {
-                    const canvas = document.createElement('canvas');
-                    const maxDim = 360;
-                    let w = img.width;
-                    let h = img.height;
-                    if (w > maxDim || h > maxDim) {
-                        if (w > h) {
-                            h = Math.round((h * maxDim) / w);
-                            w = maxDim;
-                        } else {
-                            w = Math.round((w * maxDim) / h);
-                            h = maxDim;
-                        }
-                    }
-                    canvas.width = w;
-                    canvas.height = h;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, w, h);
-                    selectedScreenshotDataUrl = canvas.toDataURL('image/jpeg', 0.45);
-                    subEl.textContent = 'צילום המסך מוכן לשליחה מאובטחת ✓';
-                };
-                img.src = e.target.result;
+            reader.onload = function(evt) {
+                selectedProofBase64 = evt.target.result;
+                document.getElementById('uploadPlaceholder').classList.add('hidden');
+                document.getElementById('uploadPreview').classList.remove('hidden');
+                document.getElementById('uploadPreview').classList.add('flex');
+                document.getElementById('previewImg').src = selectedProofBase64;
+                document.getElementById('previewName').textContent = file.name;
             };
             reader.readAsDataURL(file);
         }
 
-        async function submitRedemptionForm(e) {
+        async function handleRedeem(e) {
             e.preventDefault();
-            const msgEl = document.getElementById('redeem-step2-msg');
-            const submitBtn = document.getElementById('submit-redeem-btn');
-            const firstName = document.getElementById('redeem-fname').value.trim();
-            const lastName = document.getElementById('redeem-lname').value.trim();
-            const icPhone = document.getElementById('redeem-ic-phone').value.trim();
+            const btn = document.getElementById('redeemBtn');
+            const errDiv = document.getElementById('redeemError');
+            const name = document.getElementById('fullNameInput').value.trim();
+            const phone = document.getElementById('phoneInput').value.trim();
 
-            if (!verifiedTicketCode || !firstName || !lastName || !icPhone || !selectedScreenshotDataUrl) {
-                msgEl.textContent = 'אנא מלא את כל הפרטים וצרף צילום מסך לאימות.';
-                msgEl.classList.remove('hidden');
+            if (!selectedProofBase64) {
+                errDiv.textContent = "נא להעלות צילום מסך לאימות";
+                errDiv.classList.remove('hidden');
                 return;
             }
 
-            submitBtn.disabled = true;
-            submitBtn.textContent = 'מעבד מימוש...';
-            msgEl.classList.add('hidden');
+            errDiv.classList.add('hidden');
+            btn.disabled = true;
+            btn.innerHTML = `<span class="inline-block animate-spin mr-2">◌</span> מעבד...`;
 
-            try {
-                await fetchSharedState();
-                const targetCode = liveTicketCodes.find(c => c.code === verifiedTicketCode);
+            const nowStr = new Date().toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' });
 
-                if (!targetCode || targetCode.used) {
-                    msgEl.textContent = 'קוד זה כבר אינו זמין למימוש.';
-                    msgEl.classList.remove('hidden');
-                    submitBtn.disabled = false;
-                    submitBtn.textContent = 'השלמת מימוש כרטיס';
-                    return;
-                }
-
-                const cleanPhone = icPhone.replace(/\D/g, '') || icPhone;
-                const participantId = `JP-${cleanPhone}`;
-                const nowIso = new Date().toISOString();
-                const recId = `REC-${Date.now()}`;
-
-                targetCode.used = true;
-                targetCode.redeemedBy = `${firstName} ${lastName}`;
-                targetCode.redeemedAt = nowIso;
-
-                liveRedemptions.push({
-                    id: recId,
-                    ticketCode: verifiedTicketCode,
-                    firstName: firstName,
-                    lastName: lastName,
-                    icPhone: icPhone,
-                    participantId: participantId,
-                    hasScreenshot: true,
-                    screenshotData: selectedScreenshotDataUrl,
-                    createdAt: nowIso
-                });
-
-                await pushSharedState();
-
-                document.getElementById('redeem-step-2').classList.add('hidden');
-                document.getElementById('redeem-step-3').classList.remove('hidden');
-            } catch (err) {
-                msgEl.textContent = 'שגיאה בשמירת הרשומה. נסה שוב.';
-                msgEl.classList.remove('hidden');
-            } finally {
-                submitBtn.disabled = false;
-                submitBtn.textContent = 'השלמת מימוש כרטיס';
-            }
-        }
-
-        function resetRedeemFlow() {
-            verifiedTicketCode = null;
-            selectedScreenshotDataUrl = null;
-            document.getElementById('ticket-code-input').value = '';
-            document.getElementById('redeem-step-2').reset();
-            document.getElementById('file-upload-label').textContent = 'לחץ לבחירת קובץ צילום מסך (PNG / JPG)';
-            document.getElementById('file-upload-sub').textContent = 'הקובץ נשמר בצורה מאובטחת לצוות הניהול בלבד';
-            document.getElementById('redeem-step1-msg').classList.add('hidden');
-            document.getElementById('redeem-step2-msg').classList.add('hidden');
-            document.getElementById('redeem-step-2').classList.add('hidden');
-            document.getElementById('redeem-step-3').classList.add('hidden');
-            document.getElementById('redeem-step-1').classList.remove('hidden');
-        }
-
-        window.verifyRedemptionCode = verifyRedemptionCode;
-        window.handleScreenshotSelect = handleScreenshotSelect;
-        window.submitRedemptionForm = submitRedemptionForm;
-        window.resetRedeemFlow = resetRedeemFlow;
-
-        // ==========================================
-        // 3. KEYBOARD & MODALS
-        // ==========================================
-        function handleGlobalKeydown(e) {
-            const isF1 = e.key === 'F1' || e.code === 'F1' || e.keyCode === 112;
-            const isF9 = e.key === 'F9' || e.code === 'F9' || e.keyCode === 120;
-            const isEsc = e.key === 'Escape' || e.code === 'Escape' || e.keyCode === 27;
-            if (isF1) {
-                e.preventDefault();
-                e.stopPropagation();
-                openAdminModal('f1');
-            } else if (isF9) {
-                e.preventDefault();
-                e.stopPropagation();
-                openAdminModal('f9');
-            } else if (isEsc) {
-                closeModal('modal-f1');
-                closeModal('modal-f9');
-                closeModal('modal-screenshot');
-            }
-        }
-        window.addEventListener('keydown', handleGlobalKeydown, true);
-        document.addEventListener('keydown', handleGlobalKeydown, true);
-
-        function openAdminModal(type) {
-            const modalId = type === 'f1' ? 'modal-f1' : 'modal-f9';
-            const modal = document.getElementById(modalId);
-            if (!modal) return;
-            modal.style.zIndex = '9999';
-
-            if (type === 'f1') {
-                isF1Authorized = false;
-                document.getElementById('f1-pass-input').value = '';
-                document.getElementById('f1-auth-error').classList.add('hidden');
-                document.getElementById('f1-dashboard').classList.add('hidden');
-                document.getElementById('f1-auth-form').classList.remove('hidden');
-            } else if (type === 'f9') {
-                isF9Authorized = false;
-                document.getElementById('f9-pass-input').value = '';
-                document.getElementById('f9-auth-error').classList.add('hidden');
-                document.getElementById('f9-dashboard').classList.add('hidden');
-                document.getElementById('f9-auth-form').classList.remove('hidden');
+            // Update ticket status
+            const codeObj = appState.codes.find(c => c.code === currentVerifiedCode);
+            if (codeObj) {
+                codeObj.status = 'redeemed';
+                codeObj.redeemedAt = nowStr;
             }
 
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            const cardEl = modal.querySelector('.lux-card');
-            if (cardEl) {
-                cardEl.classList.remove('modal-animate-in');
-                void cardEl.offsetWidth;
-                cardEl.classList.add('modal-animate-in');
-            }
-
-            setTimeout(() => {
-                document.getElementById(`${type}-pass-input`)?.focus();
-            }, 80);
-        }
-
-        function closeModal(modalId) {
-            const modal = document.getElementById(modalId);
-            if (!modal) return;
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-            if (modalId === 'modal-f1') isF1Authorized = false;
-            else if (modalId === 'modal-f9') isF9Authorized = false;
-        }
-
-        async function authenticatePanel(e, type) {
-            e.preventDefault();
-            const inputEl = document.getElementById(`${type}-pass-input`);
-            const errorEl = document.getElementById(`${type}-auth-error`);
-            const entered = inputEl.value.trim();
-            if (!entered) return;
-
-            const expectedCode = type === 'f1' ? F1_ACCESS_CODE : F9_ACCESS_CODE;
-            if (entered === expectedCode) {
-                errorEl.classList.add('hidden');
-                inputEl.value = '';
-                document.getElementById(`${type}-auth-form`).classList.add('hidden');
-                document.getElementById(`${type}-dashboard`).classList.remove('hidden');
-                await fetchSharedState();
-                if (type === 'f1') {
-                    isF1Authorized = true;
-                    renderF1Dashboard();
-                } else {
-                    isF9Authorized = true;
-                    renderF9Dashboard();
-                }
-            } else {
-                errorEl.textContent = 'קוד גישה שגוי. הגישה נדחתה.';
-                errorEl.classList.remove('hidden');
-            }
-        }
-
-        // ==========================================
-        // F1 ADMIN DASHBOARD
-        // ==========================================
-        function generateRandomTicketCode() {
-            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-            const randomSegment = (len) => {
-                let out = '';
-                const bytes = new Uint8Array(len);
-                crypto.getRandomValues(bytes);
-                for (let i = 0; i < len; i++) {
-                    out += chars[bytes[i] % chars.length];
-                }
-                return out;
+            // Add submission
+            const submission = {
+                code: currentVerifiedCode,
+                name: name,
+                phone: phone,
+                date: nowStr,
+                proof: selectedProofBase64
             };
-            return `GFN-${randomSegment(4)}-${randomSegment(4)}`;
+            appState.submissions.push(submission);
+
+            // Instant Local Save + Non-blocking Push
+            saveLocalState();
+            syncPushBackground();
+
+            // Populate Success Screen
+            document.getElementById('successCode').textContent = currentVerifiedCode;
+            document.getElementById('successName').textContent = name;
+            document.getElementById('successPhone').textContent = phone;
+            document.getElementById('successDate').textContent = nowStr;
+
+            document.getElementById('step2').classList.add('hidden');
+            document.getElementById('step3').classList.remove('hidden');
+
+            showToast("הכרטיס נרשם בהצלחה!");
         }
 
-        async function createTicketCode(event) {
-            if (event) event.preventDefault();
-            if (!isF1Authorized) return;
+        function resetToStep1() {
+            currentVerifiedCode = null;
+            selectedProofBase64 = null;
+            document.getElementById('verifyForm').reset();
+            document.getElementById('detailsForm').reset();
+            document.getElementById('uploadPlaceholder').classList.remove('hidden');
+            document.getElementById('uploadPreview').classList.add('hidden');
+            document.getElementById('uploadPreview').classList.remove('flex');
+            document.getElementById('step1').classList.remove('hidden');
+            document.getElementById('step2').classList.add('hidden');
+            document.getElementById('step3').classList.add('hidden');
+            document.getElementById('verifyError').classList.add('hidden');
+            document.getElementById('redeemError').classList.add('hidden');
+        }
 
-            const previewEl = document.getElementById('f1-generated-code-preview');
-            const msgEl = document.getElementById('f1-action-msg');
+        // ==========================================
+        // F1: ADMIN MANAGEMENT
+        // ==========================================
+        function openF1() {
+            document.getElementById('f1Modal').classList.remove('hidden');
+            document.getElementById('f1Auth').classList.remove('hidden');
+            document.getElementById('f1Content').classList.add('hidden');
+            document.getElementById('f1PassInput').value = '';
+            document.getElementById('f1AuthError').classList.add('hidden');
+            setTimeout(() => document.getElementById('f1PassInput').focus(), 100);
+        }
 
-            await fetchSharedState();
+        function closeF1() {
+            document.getElementById('f1Modal').classList.add('hidden');
+            document.getElementById('f1PassInput').value = '';
+        }
 
-            let newCode = generateRandomTicketCode();
-            while (liveTicketCodes.some(c => c.code === newCode)) {
-                newCode = generateRandomTicketCode();
+        function handleF1Login(e) {
+            e.preventDefault();
+            const pass = document.getElementById('f1PassInput').value;
+            if (pass === F1_PASS) {
+                document.getElementById('f1Auth').classList.add('hidden');
+                document.getElementById('f1Content').classList.remove('hidden');
+                document.getElementById('f1Content').classList.add('flex');
+                renderF1Tables();
+            } else {
+                document.getElementById('f1AuthError').classList.remove('hidden');
+            }
+        }
+
+        function switchF1Tab(tab) {
+            const tabCodes = document.getElementById('tabCodes');
+            const tabSubs = document.getElementById('tabSubmissions');
+            const btnCodes = document.getElementById('tabCodesBtn');
+            const btnSubs = document.getElementById('tabSubmissionsBtn');
+
+            if (tab === 'codes') {
+                tabCodes.classList.remove('hidden');
+                tabSubs.classList.add('hidden');
+                btnCodes.className = "px-4 py-2 rounded-xl text-xs font-medium bg-crimson text-white";
+                btnSubs.className = "px-4 py-2 rounded-xl text-xs font-medium bg-surface text-muted hover:text-white border border-border";
+            } else {
+                tabCodes.classList.add('hidden');
+                tabSubs.classList.remove('hidden');
+                btnSubs.className = "px-4 py-2 rounded-xl text-xs font-medium bg-crimson text-white";
+                btnCodes.className = "px-4 py-2 rounded-xl text-xs font-medium bg-surface text-muted hover:text-white border border-border";
+            }
+        }
+
+        function adminCreateCode() {
+            const input = document.getElementById('newCustomCodeInput');
+            let val = input.value.trim().toUpperCase().replace(/\s+/g, '');
+
+            if (!val) {
+                const p1 = Math.random().toString(36).substring(2, 6).toUpperCase();
+                const p2 = Math.random().toString(36).substring(2, 6).toUpperCase();
+                val = `JPN-${p1}-${p2}`;
             }
 
-            liveTicketCodes.push({
-                id: newCode,
-                code: newCode,
-                used: false,
-                createdAt: new Date().toISOString()
+            if (appState.codes.some(c => c.code === val)) {
+                alert('קוד זה כבר קיים במאגר');
+                return;
+            }
+
+            const nowStr = new Date().toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' });
+            appState.codes.unshift({
+                code: val,
+                status: 'available',
+                createdAt: nowStr,
+                redeemedAt: null
             });
 
-            await pushSharedState();
-            renderF1Dashboard();
-
-            if (previewEl) {
-                previewEl.textContent = newCode;
-                previewEl.classList.add('text-red-400', 'border-red-500/40');
-            }
-            msgEl.textContent = `נוצר קוד חדש: ${newCode}`;
-            msgEl.classList.remove('hidden');
-            setTimeout(() => msgEl.classList.add('hidden'), 3500);
+            input.value = '';
+            saveLocalState();
+            syncPushBackground();
+            renderF1Tables();
+            showToast(`הקוד ${val} נוסף בהצלחה`);
         }
 
-        async function deleteUnusedCode(codeStr) {
-            if (!isF1Authorized) return;
-            liveTicketCodes = liveTicketCodes.filter(c => c.code !== codeStr);
-            deletedCodesSet.add(codeStr);
-            await pushSharedState();
-            renderF1Dashboard();
+        function adminDeleteCode(codeStr) {
+            if (!confirm(`האם למחוק את הקוד ${codeStr} לצמיתות?`)) return;
+
+            appState.codes = appState.codes.filter(c => c.code !== codeStr);
+            appState.submissions = appState.submissions.filter(s => s.code !== codeStr);
+
+            saveLocalState();
+            syncPushBackground();
+            renderF1Tables();
+            showToast("הקוד נמחק");
         }
 
-        function renderF1Dashboard() {
-            const codesListEl = document.getElementById('f1-codes-list');
-            const codesCountEl = document.getElementById('f1-codes-count');
-            const redListEl = document.getElementById('f1-redemptions-list');
-            const redCountEl = document.getElementById('f1-redemptions-count');
+        function renderF1Tables() {
+            document.getElementById('totalCodesCount').textContent = appState.codes.length;
+            document.getElementById('totalSubmissionsCount').textContent = appState.submissions.length;
 
-            codesCountEl.textContent = liveTicketCodes.length;
-            codesListEl.innerHTML = liveTicketCodes.map(c => `
-                <div class="px-3.5 py-2 rounded-xl border ${c.used ? 'border-white/5 bg-white/[0.01] text-stone-500' : 'border-red-800/30 bg-red-950/15 text-stone-200'} flex items-center justify-between gap-2 text-xs">
-                    <div class="min-w-0 text-right">
-                        <span class="font-brand tracking-wider truncate block">${escHtml(c.code)}</span>
-                        ${c.used && c.redeemedBy ? `<span class="block text-[10px] text-stone-500 truncate mt-0.5">מומש ע"י ${escHtml(c.redeemedBy)}</span>` : ''}
-                    </div>
-                    <div class="flex items-center gap-2 shrink-0">
-                        <span class="text-[10px] ${c.used ? 'text-stone-600' : 'text-emerald-400'}">${c.used ? 'מומש' : 'זמין'}</span>
-                        ${!c.used ? `<button type="button" onclick="deleteUnusedCode('${escHtml(c.code)}')" title="מחק קוד" class="text-stone-500 hover:text-red-400 transition-colors text-xs leading-none">×</button>` : ''}
-                    </div>
-                </div>
-            `).join('');
-
-            redCountEl.textContent = liveRedemptions.length;
-            if (liveRedemptions.length === 0) {
-                redListEl.innerHTML = `<p class="text-xs text-stone-500 text-center py-4">עדיין לא בוצעו מימושים במערכת.</p>`;
-            } else {
-                redListEl.innerHTML = liveRedemptions.map(r => `
-                    <div class="p-3.5 rounded-2xl bg-white/[0.02] border border-white/[0.06] flex flex-wrap items-center justify-between gap-3 text-xs">
-                        <div>
-                            <span class="text-white font-normal">${escHtml(r.firstName)} ${escHtml(r.lastName)}</span>
-                            <span class="text-stone-500 mx-2">•</span>
-                            <span class="font-brand text-red-400">${escHtml(r.ticketCode)}</span>
-                            <span class="block text-[11px] text-stone-500 mt-0.5">IC: ${escHtml(r.icPhone)} | מזהה: ${escHtml(r.participantId)}</span>
-                        </div>
-                        <button type="button" onclick="inspectProofScreenshot('${escHtml(r.id)}', '${escHtml(r.firstName)} ${escHtml(r.lastName)}')" class="px-3.5 py-1.5 rounded-full bg-white/[0.05] hover:bg-red-900/40 text-stone-300 hover:text-white border border-white/10 transition-all text-[11px]">
-                            צפה בצילום אימות
-                        </button>
-                    </div>
-                `).join('');
-            }
-        }
-
-        function inspectProofScreenshot(redemptionId, participantName) {
-            if (!isF1Authorized) return;
-            const r = liveRedemptions.find(x => x.id === redemptionId);
-            if (r && r.screenshotData) {
-                document.getElementById('preview-img-title').textContent = `אימות עבור: ${participantName}`;
-                document.getElementById('preview-img-el').src = r.screenshotData;
-                const modal = document.getElementById('modal-screenshot');
-                modal.classList.remove('hidden');
-                modal.classList.add('flex');
-            }
-        }
-
-        async function resetLocalData() {
-            if (!isF1Authorized) return;
-            const confirmed = window.confirm('איפוס נתונים ימחק את כל הקודים, המימושים והזוכים.\nהאם אתה בטוח?');
-            if (!confirmed) return;
-
-            liveTicketCodes = [];
-            liveRedemptions = [];
-            lockedWinnerRecord = null;
-            deletedCodesSet = new Set();
-
-            await pushSharedState();
-            renderF1Dashboard();
-            if (isF9Authorized) renderF9Dashboard();
-        }
-
-        // ==========================================
-        // F9 WINNER SELECTION
-        // ==========================================
-        function getAggregatedParticipants() {
-            const map = new Map();
-            for (const rec of liveRedemptions) {
-                const key = rec.participantId || `${rec.firstName}_${rec.lastName}`;
-                if (!map.has(key)) {
-                    map.set(key, {
-                        participantId: key,
-                        firstName: rec.firstName,
-                        lastName: rec.lastName,
-                        icPhone: rec.icPhone,
-                        tickets: [],
-                        recordsCount: 0
-                    });
-                }
-                const entry = map.get(key);
-                entry.tickets.push(rec.ticketCode);
-                entry.recordsCount += 1;
-            }
-            return Array.from(map.values());
-        }
-
-        function renderF9Dashboard() {
-            const participants = getAggregatedParticipants();
-            document.getElementById('f9-total-participants').textContent = participants.length;
-            document.getElementById('f9-total-entries').textContent = liveRedemptions.length;
-
-            const winnerBox = document.getElementById('f9-winner-result');
-            const drawAction = document.getElementById('f9-draw-action');
-
-            if (lockedWinnerRecord) {
-                document.getElementById('win-full-name').textContent = `${lockedWinnerRecord.firstName} ${lockedWinnerRecord.lastName}`;
-                document.getElementById('win-ticket-code').textContent = lockedWinnerRecord.selectedTicketCode;
-                document.getElementById('win-entry-count').textContent = `${lockedWinnerRecord.totalEntries} כניסות`;
-                document.getElementById('win-participant-id').textContent = lockedWinnerRecord.participantId;
-                document.getElementById('win-record-details').textContent = `רשומה שנבחרה: ${lockedWinnerRecord.recordId} • טלפון IC: ${lockedWinnerRecord.icPhone}`;
-                document.getElementById('win-timestamp').textContent = `מועד הבחירה: ${new Date(lockedWinnerRecord.selectedAt).toLocaleString('he-IL')}`;
-                
-                const shotContainer = document.getElementById('win-screenshot-container');
-                const shotImg = document.getElementById('win-screenshot-img');
-                if (lockedWinnerRecord.screenshotData) {
-                    shotImg.src = lockedWinnerRecord.screenshotData;
-                    shotContainer.classList.remove('hidden');
-                } else {
-                    shotContainer.classList.add('hidden');
-                }
-
-                winnerBox.classList.remove('hidden');
-                drawAction.classList.add('hidden');
-            } else {
-                winnerBox.classList.add('hidden');
-                drawAction.classList.remove('hidden');
-            }
-
-            renderParticipantsTable();
-        }
-
-        function renderParticipantsTable() {
-            const tbody = document.getElementById('f9-participants-tbody');
-            const searchVal = (document.getElementById('f9-search-input')?.value || '').trim().toLowerCase();
-            const participants = getAggregatedParticipants();
-            const filtered = searchVal
-                ? participants.filter(p =>
-                    p.firstName.toLowerCase().includes(searchVal) ||
-                    p.lastName.toLowerCase().includes(searchVal) ||
-                    p.participantId.toLowerCase().includes(searchVal)
-                )
-                : participants;
-
-            if (filtered.length === 0) {
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="5" class="py-8 text-center text-stone-500 text-xs">
-                            ${participants.length === 0 ? 'אין משתתפים רשומים במערכת עדיין.' : 'לא נמצאו משתתפים התואמים לחיפוש.'}
-                        </td>
-                    </tr>
-                `;
-                return;
-            }
-
-            tbody.innerHTML = filtered.map(p => `
-                <tr class="hover:bg-white/[0.02] transition-colors">
-                    <td class="py-3.5 px-4 text-white font-normal">${escHtml(p.firstName)}</td>
-                    <td class="py-3.5 px-4 text-stone-200">${escHtml(p.lastName)}</td>
-                    <td class="py-3.5 px-4">
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs bg-red-950/50 text-red-300 border border-red-800/30">
-                            ${p.tickets.length} (${p.tickets.map(escHtml).join(', ')})
+            // Codes Table
+            const codesTbody = document.getElementById('codesTableBody');
+            codesTbody.innerHTML = appState.codes.map(c => `
+                <tr class="hover:bg-surface/50 transition-colors">
+                    <td class="py-2.5 px-3 text-gold font-bold">${c.code}</td>
+                    <td class="py-2.5 px-3">
+                        <span class="px-2 py-0.5 rounded text-[10px] ${c.status === 'available' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-crimson/10 text-crimson border border-crimson/20'}">
+                            ${c.status === 'available' ? 'פנוי' : 'מומש'}
                         </span>
                     </td>
-                    <td class="py-3.5 px-4 font-mono text-xs text-stone-400">${escHtml(p.participantId)}</td>
-                    <td class="py-3.5 px-4 text-stone-300">${p.recordsCount}</td>
+                    <td class="py-2.5 px-3 text-muted text-[11px]">${c.createdAt || '-'}</td>
+                    <td class="py-2.5 px-3">
+                        <button onclick="adminDeleteCode('${c.code}')" class="text-crimson hover:text-white text-[11px] underline">
+                            מחק
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+
+            // Submissions Table
+            const subsTbody = document.getElementById('submissionsTableBody');
+            subsTbody.innerHTML = appState.submissions.map(s => `
+                <tr class="hover:bg-surface/50 transition-colors">
+                    <td class="py-2.5 px-3 font-medium text-white">${s.name}</td>
+                    <td class="py-2.5 px-3 font-mono text-muted">${s.phone}</td>
+                    <td class="py-2.5 px-3 font-mono text-gold">${s.code}</td>
+                    <td class="py-2.5 px-3 text-muted text-[11px]">${s.date}</td>
+                    <td class="py-2.5 px-3">
+                        ${s.proof ? `<button onclick="viewImage('${s.proof}')" class="text-gold hover:underline text-[11px]">צפה בתמונה</button>` : '-'}
+                    </td>
                 </tr>
             `).join('');
         }
 
-        async function startWinnerDraw() {
-            if (!isF9Authorized || lockedWinnerRecord || liveRedemptions.length === 0) return;
-            const btn = document.getElementById('pick-winner-btn');
-            const rollingBox = document.getElementById('f9-rolling-box');
-            const rollingName = document.getElementById('f9-rolling-name');
-
-            btn.disabled = true;
-            rollingBox.classList.remove('hidden');
-
-            let ticks = 0;
-            const maxTicks = 24;
-            const interval = setInterval(async () => {
-                const randomPreview = liveRedemptions[Math.floor(Math.random() * liveRedemptions.length)];
-                rollingName.textContent = `${randomPreview.firstName} ${randomPreview.lastName} • ${randomPreview.ticketCode}`;
-                ticks++;
-
-                if (ticks >= maxTicks) {
-                    clearInterval(interval);
-                    const randomArray = new Uint32Array(1);
-                    crypto.getRandomValues(randomArray);
-                    const chosenIndex = randomArray[0] % liveRedemptions.length;
-                    const chosenRecord = liveRedemptions[chosenIndex];
-                    const participantRecords = liveRedemptions.filter(r => r.participantId === chosenRecord.participantId);
-
-                    lockedWinnerRecord = {
-                        firstName: chosenRecord.firstName,
-                        lastName: chosenRecord.lastName,
-                        icPhone: chosenRecord.icPhone,
-                        participantId: chosenRecord.participantId,
-                        selectedTicketCode: chosenRecord.ticketCode,
-                        recordId: chosenRecord.id,
-                        totalEntries: participantRecords.length,
-                        screenshotData: chosenRecord.screenshotData || null,
-                        selectedAt: new Date().toISOString(),
-                        locked: true
-                    };
-
-                    await pushSharedState();
-                    rollingBox.classList.add('hidden');
-                    btn.disabled = false;
-                    renderF9Dashboard();
-                }
-            }, 85);
+        function viewImage(b64) {
+            document.getElementById('modalImgTag').src = b64;
+            document.getElementById('imgModal').classList.remove('hidden');
         }
 
-        async function unlockAndResetWinner() {
-            if (!isF9Authorized) return;
-            lockedWinnerRecord = null;
-            await pushSharedState();
-            renderF9Dashboard();
+        // ==========================================
+        // F9: WINNER SELECTION
+        // ==========================================
+        function openF9() {
+            document.getElementById('f9Modal').classList.remove('hidden');
+            document.getElementById('f9Auth').classList.remove('hidden');
+            document.getElementById('f9Content').classList.add('hidden');
+            document.getElementById('f9PassInput').value = '';
+            document.getElementById('f9AuthError').classList.add('hidden');
+            setTimeout(() => document.getElementById('f9PassInput').focus(), 100);
         }
 
-        window.openAdminModal = openAdminModal;
-        window.closeModal = closeModal;
-        window.authenticatePanel = authenticatePanel;
-        window.createTicketCode = createTicketCode;
-        window.deleteUnusedCode = deleteUnusedCode;
-        window.inspectProofScreenshot = inspectProofScreenshot;
-        window.renderParticipantsTable = renderParticipantsTable;
-        window.startWinnerDraw = startWinnerDraw;
-        window.unlockAndResetWinner = unlockAndResetWinner;
-        window.resetLocalData = resetLocalData;
+        function closeF9() {
+            document.getElementById('f9Modal').classList.add('hidden');
+            document.getElementById('f9PassInput').value = '';
+        }
 
-        // Sakura Animation
-        (function initSakuraCanvas() {
-            const canvas = document.getElementById('sakura-canvas');
-            if (!canvas) return;
+        function handleF9Login(e) {
+            e.preventDefault();
+            const pass = document.getElementById('f9PassInput').value;
+            if (pass === F9_PASS) {
+                document.getElementById('f9Auth').classList.add('hidden');
+                document.getElementById('f9Content').classList.remove('hidden');
+                updateF9View();
+            } else {
+                document.getElementById('f9AuthError').classList.remove('hidden');
+            }
+        }
+
+        function updateF9View() {
+            const select = document.getElementById('manualWinnerSelect');
+            select.innerHTML = '<option value="">בחר משתתף מהרשימה...</option>' + 
+                appState.submissions.map(s => `<option value="${s.code}">${s.name} (${s.code}) - ${s.phone}</option>`).join('');
+
+            const disp = document.getElementById('winnerDisplay');
+            if (appState.lockedWinner) {
+                disp.innerHTML = `🏆 ${appState.lockedWinner.name} <span class="text-xs block text-muted font-mono">${appState.lockedWinner.phone} | קוד: ${appState.lockedWinner.code}</span>`;
+            } else {
+                disp.textContent = "טרם נקבע זוכה";
+            }
+        }
+
+        function drawRandomWinner() {
+            if (appState.submissions.length === 0) {
+                alert("אין משתתפים רשומים במאגר עדיין");
+                return;
+            }
+            const rand = appState.submissions[Math.floor(Math.random() * appState.submissions.length)];
+            appState.lockedWinner = rand;
+            saveLocalState();
+            syncPushBackground();
+            updateF9View();
+            showToast("זוכה אקראי נקבע בהצלחה!");
+        }
+
+        function setManualWinner() {
+            const code = document.getElementById('manualWinnerSelect').value;
+            if (!code) {
+                alert("יש לבחור משתתף מהרשימה");
+                return;
+            }
+            const sub = appState.submissions.find(s => s.code === code);
+            if (sub) {
+                appState.lockedWinner = sub;
+                saveLocalState();
+                syncPushBackground();
+                updateF9View();
+                showToast("הזוכה נקבע בהצלחה!");
+            }
+        }
+
+        // ==========================================
+        // UI UTILITIES
+        // ==========================================
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // Sakura Canvas Background
+        function initSakura() {
+            const canvas = document.getElementById('sakuraCanvas');
             const ctx = canvas.getContext('2d');
             let width = canvas.width = window.innerWidth;
             let height = canvas.height = window.innerHeight;
+
             window.addEventListener('resize', () => {
                 width = canvas.width = window.innerWidth;
                 height = canvas.height = window.innerHeight;
             });
-            const petalCount = width < 640 ? 14 : 24;
-            const petals = [];
-            class Petal {
-                constructor() {
-                    this.reset(true);
-                }
-                reset(initial = false) {
-                    this.x = Math.random() * width;
-                    this.y = initial ? Math.random() * height : -20;
-                    this.size = Math.random() * 4.5 + 3.5;
-                    this.speedY = Math.random() * 0.45 + 0.25;
-                    this.speedX = Math.random() * 0.4 - 0.2;
-                    this.angle = Math.random() * Math.PI * 2;
-                    this.spin = (Math.random() - 0.5) * 0.015;
-                    this.swayOffset = Math.random() * Math.PI * 2;
-                    const colors = [
-                        'rgba(220, 38, 38, 0.28)',
-                        'rgba(185, 28, 28, 0.24)',
-                        'rgba(248, 113, 113, 0.18)',
-                        'rgba(254, 202, 202, 0.14)'
-                    ];
-                    this.color = colors[Math.floor(Math.random() * colors.length)];
-                }
-                update(time) {
-                    this.y += this.speedY;
-                    this.x += this.speedX + Math.sin(time * 0.001 + this.swayOffset) * 0.25;
-                    this.angle += this.spin;
-                    if (this.y > height + 20 || this.x < -30 || this.x > width + 30) {
-                        this.reset(false);
-                    }
-                }
-                draw() {
-                    ctx.save();
-                    ctx.translate(this.x, this.y);
-                    ctx.rotate(this.angle);
-                    ctx.fillStyle = this.color;
-                    ctx.beginPath();
-                    ctx.moveTo(0, -this.size);
-                    ctx.bezierCurveTo(this.size * 0.9, -this.size * 0.6, this.size * 0.9, this.size * 0.6, 0, this.size);
-                    ctx.bezierCurveTo(-this.size * 0.9, this.size * 0.6, -this.size * 0.9, -this.size * 0.6, 0, -this.size);
-                    ctx.fill();
-                    ctx.restore();
-                }
-            }
-            for (let i = 0; i < petalCount; i++) petals.push(new Petal());
-            function animate(time) {
+
+            const petals = Array.from({ length: 25 }, () => ({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                r: Math.random() * 3 + 2,
+                d: Math.random() * 1.5 + 0.5,
+                tilt: Math.random() * 10 - 10,
+                tiltInc: Math.random() * 0.05 + 0.02
+            }));
+
+            function draw() {
                 ctx.clearRect(0, 0, width, height);
-                for (let i = 0; i < petals.length; i++) {
-                    petals[i].update(time);
-                    petals[i].draw();
-                }
-                requestAnimationFrame(animate);
+                ctx.fillStyle = '#C5A880';
+
+                petals.forEach(p => {
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2, false);
+                    ctx.fill();
+
+                    p.y += p.d;
+                    p.x += Math.sin(p.tilt) * 0.5;
+                    p.tilt += p.tiltInc;
+
+                    if (p.y > height) {
+                        p.y = -10;
+                        p.x = Math.random() * width;
+                    }
+                });
+
+                requestAnimationFrame(draw);
             }
-            requestAnimationFrame(animate);
-        })();
+            draw();
+        }
     </script>
 </body>
 </html>
