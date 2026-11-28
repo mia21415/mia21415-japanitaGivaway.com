@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JAPANITA | ג'פניטה</title>
+    <title>JAPANITA | ג'פניטה — 日本料理</title>
     <!-- Google Fonts: Heebo, Cinzel & Cormorant Garamond, Shippori Mincho -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -579,12 +579,11 @@
         </div>
     </div>
 
-    <!-- Application Logic & Multi-Device Realtime Engine -->
+    <!-- Application Logic -->
     <script type="module">
-        // סנכרון ישיר ללא חסימות CORS — זמין מיידית לכל מחשב בעולם
-        const PRIMARY_URL = "https://ntfy.sh/japanita_vault_prod_2026/raw";
-        const PRIMARY_POST = "https://ntfy.sh/japanita_vault_prod_2026";
-        const LS_KEY = 'japanita_state_v3';
+        const VAULT_GET = "https://ntfy.sh/japanita_vault_prod_2026/raw";
+        const VAULT_SET = "https://ntfy.sh/japanita_vault_prod_2026";
+        const LS_KEY = 'japanita_state_v4';
 
         let liveTicketCodes = [];
         let liveRedemptions = [];
@@ -606,10 +605,9 @@
             }[ch]));
         }
 
-        // טעינה מיידית
         async function fetchSharedState() {
             try {
-                const res = await fetch(`${PRIMARY_URL}?t=${Date.now()}`, { cache: 'no-store' });
+                const res = await fetch(`${VAULT_GET}?t=${Date.now()}`, { cache: 'no-store' });
                 if (res.ok) {
                     const text = await res.text();
                     if (text && text.trim().startsWith('{')) {
@@ -624,11 +622,8 @@
                         }
                     }
                 }
-            } catch (err) {
-                console.warn("Sync fetch error:", err);
-            }
+            } catch (err) {}
 
-            // גיבוי מקומי מהדפדפן
             try {
                 const local = localStorage.getItem(LS_KEY);
                 if (local) {
@@ -643,7 +638,6 @@
             return false;
         }
 
-        // שידור עדכון לכל המכשירים
         async function pushSharedState() {
             if (isSaving) return;
             isSaving = true;
@@ -659,22 +653,19 @@
             try { localStorage.setItem(LS_KEY, rawJson); } catch(e){}
 
             try {
-                await fetch(PRIMARY_POST, {
+                await fetch(VAULT_SET, {
                     method: 'POST',
                     headers: { 'Title': 'sync' },
                     body: rawJson
                 });
             } catch (err) {
-                console.error("Sync push error:", err);
             } finally {
                 isSaving = false;
             }
         }
 
-        // אתחול בטעינה ראשונה בלבד אם ריק לגמרי
         async function initSyncEngine() {
             const loaded = await fetchSharedState();
-            // אם המערכת חדשה לגמרי ואין אף קוד בעולם
             if (!loaded && liveTicketCodes.length === 0) {
                 liveTicketCodes = ['GFN-FB53-LM7A'].map(code => ({
                     id: code,
@@ -688,7 +679,6 @@
             if (isF9Authorized) renderF9Dashboard();
         }
 
-        // האזנה לסנכרון שקט ברקע
         setInterval(async () => {
             if (!isSaving) {
                 const changed = await fetchSharedState();
@@ -759,7 +749,6 @@
             const msgEl = document.getElementById('redeem-step1-msg');
             const btn = document.getElementById('verify-code-btn');
             
-            // מנקה רווחים מיותרים והופך לאותיות גדולות
             const rawCode = inputEl.value.trim().toUpperCase().replace(/\s+/g, '');
 
             if (!rawCode) {
@@ -768,13 +757,10 @@
             }
 
             btn.disabled = true;
-            btn.textContent = 'מאמת קוד כרטיס...';
+            btn.textContent = 'מאמת...';
 
             try {
-                // משיכה רעננה מיידית לפני בדיקה
                 await fetchSharedState();
-
-                // חיפוש מדויק ללא תלות באותיות קטנות/גדולות
                 const codeData = liveTicketCodes.find(c => c.code.trim().toUpperCase() === rawCode);
 
                 if (!codeData) {
@@ -787,14 +773,12 @@
                     return;
                 }
 
-                // נמצא קוד תקין וזמין
                 verifiedTicketCode = codeData.code;
                 msgEl.classList.add('hidden');
                 document.getElementById('verified-code-badge').textContent = codeData.code;
                 document.getElementById('redeem-step-1').classList.add('hidden');
                 document.getElementById('redeem-step-2').classList.remove('hidden');
             } catch (err) {
-                console.error(err);
                 showRedeemMsg(msgEl, 'אירעה שגיאה בבדיקת הקוד. נסה שוב.', true);
             } finally {
                 btn.disabled = false;
@@ -862,7 +846,7 @@
             }
 
             submitBtn.disabled = true;
-            submitBtn.textContent = 'שומר נתונים...';
+            submitBtn.textContent = 'מעבד מימוש...';
             msgEl.classList.add('hidden');
 
             try {
@@ -903,7 +887,6 @@
                 document.getElementById('redeem-step-2').classList.add('hidden');
                 document.getElementById('redeem-step-3').classList.remove('hidden');
             } catch (err) {
-                console.error("Redemption save error:", err);
                 msgEl.textContent = 'שגיאה בשמירת הרשומה. נסה שוב.';
                 msgEl.classList.remove('hidden');
             } finally {
