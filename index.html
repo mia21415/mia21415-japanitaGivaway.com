@@ -196,13 +196,6 @@
         .modal-animate-in {
             animation: modalPopIn 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
-        @keyframes subtleFloat {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-4px); }
-        }
-        .float-subtle {
-            animation: subtleFloat 5s ease-in-out infinite;
-        }
         @keyframes pulseRing {
             0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.35); }
             70% { box-shadow: 0 0 0 12px rgba(220, 38, 38, 0); }
@@ -210,6 +203,19 @@
         }
         .winner-pulse {
             animation: pulseRing 2.6s infinite;
+        }
+        #screenshot-viewport {
+            cursor: grab;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        #screenshot-viewport.dragging {
+            cursor: grabbing;
+        }
+        #preview-img-el {
+            transform-origin: center center;
+            will-change: transform;
+            image-rendering: -webkit-optimize-contrast;
         }
     </style>
 </head>
@@ -329,7 +335,7 @@
                         <label for="redeem-screenshot" class="block text-xs text-stone-300 mb-1.5">צילום מסך לאימות</label>
                         <label for="redeem-screenshot" class="block p-4 rounded-2xl border border-dashed border-white/15 hover:border-red-500/45 bg-white/[0.02] text-center cursor-pointer transition-all">
                             <span id="file-upload-label" class="block text-xs text-stone-200">לחץ לבחירת קובץ צילום מסך (PNG / JPG)</span>
-                            <span id="file-upload-sub" class="block text-[11px] text-stone-500 mt-1">הקובץ נשמר בצורה מאובטחת לצוות הניהול בלבד</span>
+                            <span id="file-upload-sub" class="block text-[11px] text-stone-500 mt-1">הקובץ נשמר באיכות גבוהה לצוות הניהול בלבד</span>
                             <input type="file" id="redeem-screenshot" accept="image/*" required onchange="handleScreenshotSelect(event)" class="hidden">
                         </label>
                     </div>
@@ -359,8 +365,10 @@
             אתר זה נוסד על ידי mia.22345
         </p>
     </footer>
+
+    <!-- MODAL F1: CREATION ONLY -->
     <div id="modal-f1" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/88 backdrop-blur-md">
-        <div class="lux-card w-full max-w-3xl max-h-[90vh] flex flex-col border-red-900/35 bg-[#070707] overflow-hidden shadow-2xl shadow-black">
+        <div class="lux-card w-full max-w-2xl max-h-[90vh] flex flex-col border-red-900/35 bg-[#070707] overflow-hidden shadow-2xl shadow-black">
             <div class="px-6 py-4 border-b border-white/[0.06] flex items-center justify-between">
                 <div class="flex items-center gap-3">
                     <span class="w-2 h-2 rounded-full bg-red-600"></span>
@@ -373,7 +381,7 @@
             <div class="p-6 overflow-y-auto space-y-6">
                 <form id="f1-auth-form" onsubmit="authenticatePanel(event, 'f1')" class="max-w-sm mx-auto py-10 space-y-5 text-center">
                     <span class="font-jp text-2xl text-red-500/80 block">管理</span>
-                    <p class="text-xs sm:text-sm font-light text-stone-300">הזן קוד גישה לפתיחת ממשק הניהול</p>
+                    <p class="text-xs sm:text-sm font-light text-stone-300">הזן קוד גישה לפתיחת ממשק יצירת הקודים</p>
                     <input type="password" id="f1-pass-input" required placeholder="קוד גישה" class="lux-input w-full px-5 py-3 text-center text-sm tracking-widest">
                     <div id="f1-auth-error" class="hidden text-xs text-red-400"></div>
                     <button type="submit" class="btn-crimson w-full py-3 rounded-full text-xs sm:text-sm tracking-widest text-white">
@@ -381,7 +389,7 @@
                     </button>
                 </form>
                 <div id="f1-dashboard" class="hidden space-y-6">
-                    <div class="p-5 rounded-2xl bg-white/[0.02] border border-white/[0.06] space-y-4">
+                    <div class="p-6 rounded-2xl bg-white/[0.02] border border-white/[0.06] space-y-4">
                         <div class="flex flex-wrap items-center justify-between gap-3">
                             <div>
                                 <h4 class="text-sm text-white font-normal">יצירת קוד מימוש חדש</h4>
@@ -391,7 +399,7 @@
                                 צור קוד חדש
                             </button>
                         </div>
-                        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/[0.05]">
+                        <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-white/[0.05]">
                             <span class="text-xs text-stone-400">קוד אחרון שנוצר:</span>
                             <span id="f1-generated-code-preview" class="px-4 py-1.5 rounded-full font-brand text-xs tracking-[0.2em] bg-white/[0.03] border border-white/10 text-stone-300">
                                 ---
@@ -401,34 +409,23 @@
                     </div>
                     <div class="p-5 rounded-2xl bg-white/[0.02] border border-white/[0.06] space-y-3">
                         <div class="flex items-center justify-between">
-                            <h4 class="text-xs sm:text-sm text-white font-normal">קודים במערכת</h4>
+                            <h4 class="text-xs sm:text-sm text-white font-normal">קודים שנוצרו במערכת</h4>
                             <span id="f1-codes-count" class="text-xs text-stone-400">0</span>
                         </div>
-                        <div id="f1-codes-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 max-h-48 overflow-y-auto pr-1"></div>
-                        <div class="pt-3 border-t border-white/[0.05] flex flex-wrap items-center justify-between gap-2">
-                            <span class="text-[10px] text-stone-500">רשימת הקודים הפעילים והמומשים במערכת</span>
-                            <button type="button" onclick="resetLocalData()" class="px-3.5 py-1.5 rounded-full text-[11px] text-stone-400 hover:text-red-400 bg-white/[0.03] border border-white/10 hover:border-red-500/40 transition-all">
-                                איפוס כל הנתונים
-                            </button>
-                        </div>
-                    </div>
-                    <div class="p-5 rounded-2xl bg-white/[0.02] border border-white/[0.06] space-y-3">
-                        <div class="flex items-center justify-between">
-                            <h4 class="text-xs sm:text-sm text-white font-normal">מימושים מאומתים וצילומי מסך</h4>
-                            <span id="f1-redemptions-count" class="text-xs text-stone-400">0</span>
-                        </div>
-                        <div id="f1-redemptions-list" class="space-y-2.5 max-h-60 overflow-y-auto pr-1"></div>
+                        <div id="f1-codes-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 max-h-56 overflow-y-auto pr-1"></div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
+
+    <!-- MODAL F9: WINNER SELECTION, DELETIONS & FULL RESET -->
     <div id="modal-f9" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/88 backdrop-blur-md">
-        <div class="lux-card w-full max-w-4xl max-h-[90vh] flex flex-col border-red-900/35 bg-[#070707] overflow-hidden shadow-2xl shadow-black">
+        <div class="lux-card w-full max-w-5xl max-h-[92vh] flex flex-col border-red-900/35 bg-[#070707] overflow-hidden shadow-2xl shadow-black">
             <div class="px-6 py-4 border-b border-white/[0.06] flex items-center justify-between">
                 <div class="flex items-center gap-3">
                     <span class="w-2 h-2 rounded-full bg-red-600"></span>
-                    <h3 class="text-sm sm:text-base font-normal tracking-wider text-white">מערכת בחירת זוכה • JAPANITA</h3>
+                    <h3 class="text-sm sm:text-base font-normal tracking-wider text-white">מערכת בחירת זוכה וניהול מלא • JAPANITA</h3>
                 </div>
                 <button onclick="closeModal('modal-f9')" class="px-3 py-1 rounded-full text-xs text-stone-400 hover:text-white bg-white/[0.04] hover:bg-white/[0.1] transition-all">
                     סגור (ESC)
@@ -437,7 +434,7 @@
             <div class="p-6 overflow-y-auto space-y-6">
                 <form id="f9-auth-form" onsubmit="authenticatePanel(event, 'f9')" class="max-w-sm mx-auto py-10 space-y-5 text-center">
                     <span class="font-jp text-2xl text-red-500/80 block">抽選</span>
-                    <p class="text-xs sm:text-sm font-light text-stone-300">הזן קוד גישה לפתיחת מערכת בחירת הזוכה</p>
+                    <p class="text-xs sm:text-sm font-light text-stone-300">הזן קוד גישה לפתיחת מערכת בחירת הזוכה והניהול</p>
                     <input type="password" id="f9-pass-input" required placeholder="קוד גישה" class="lux-input w-full px-5 py-3 text-center text-sm tracking-widest">
                     <div id="f9-auth-error" class="hidden text-xs text-red-400"></div>
                     <button type="submit" class="btn-crimson w-full py-3 rounded-full text-xs sm:text-sm tracking-widest text-white">
@@ -455,6 +452,7 @@
                             <span id="f9-total-entries" class="text-xl sm:text-2xl font-light text-red-400 mt-1 block">0</span>
                         </div>
                     </div>
+
                     <div class="p-6 rounded-2xl bg-white/[0.02] border border-red-900/30 text-center space-y-4">
                         <div id="f9-draw-action" class="space-y-4">
                             <p class="text-xs sm:text-sm font-light text-stone-300">
@@ -483,8 +481,13 @@
                             </div>
                             <p id="win-record-details" class="text-[11px] text-stone-400"></p>
                             <p id="win-timestamp" class="text-[11px] text-stone-500"></p>
-                            <div id="win-screenshot-container" class="hidden pt-2">
-                                <img id="win-screenshot-img" src="" alt="תמונת הזוכה" class="max-h-56 mx-auto rounded-xl border border-white/15 object-contain">
+                            <div id="win-screenshot-container" class="hidden pt-2 space-y-2">
+                                <img id="win-screenshot-img" onclick="inspectWinnerScreenshot()" src="" alt="תמונת הזוכה" class="max-h-56 mx-auto rounded-xl border border-white/15 object-contain cursor-pointer hover:border-red-500/50 transition-all" title="לחץ להגדלה">
+                                <div>
+                                    <button type="button" onclick="inspectWinnerScreenshot()" class="px-3.5 py-1 rounded-full text-[11px] bg-white/[0.06] hover:bg-red-900/40 text-stone-200 border border-white/10 transition-all">
+                                        פתח תמונה להגדלה (Zoom)
+                                    </button>
+                                </div>
                             </div>
                             <div class="pt-2">
                                 <button type="button" onclick="unlockAndResetWinner()" class="px-4 py-1.5 rounded-full text-[11px] text-stone-400 hover:text-white bg-white/[0.04] border border-white/10 transition-all">
@@ -493,15 +496,17 @@
                             </div>
                         </div>
                     </div>
+
+                    <!-- Participants & Redemptions Table with Specific Deletion & Screenshot View -->
                     <div class="space-y-3">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <h4 class="text-xs sm:text-sm text-white font-normal">רשימת המשתתפים הרשומים</h4>
+                            <h4 class="text-xs sm:text-sm text-white font-normal">רשימת המשתתפים והמימושים (צפייה ומחיקת מסוימים)</h4>
                             <input
                                 type="text"
                                 id="f9-search-input"
                                 oninput="renderParticipantsTable()"
-                                placeholder="חיפוש לפי שם פרטי, משפחה או מזהה..."
-                                class="lux-input px-4 py-2 text-xs w-full sm:w-72"
+                                placeholder="חיפוש לפי שם פרטי, משפחה, קוד או מזהה..."
+                                class="lux-input px-4 py-2 text-xs w-full sm:w-80"
                             >
                         </div>
                         <div class="overflow-x-auto rounded-2xl border border-white/[0.06] bg-white/[0.015]">
@@ -510,928 +515,1562 @@
                                     <tr>
                                         <th class="py-3.5 px-4 font-normal">שם המשתתף</th>
                                         <th class="py-3.5 px-4 font-normal">שם משפחה</th>
-                                        <th class="py-3.5 px-4 font-normal">מספר כרטיסים / כניסות</th>
+                                        <th class="py-3.5 px-4 font-normal">כרטיסים (צפייה בתמונה / מחיקת כרטיס)</th>
                                         <th class="py-3.5 px-4 font-normal">מזהה משתתף</th>
-                                        <th class="py-3.5 px-4 font-normal">מספר רשומות במערכת</th>
+                                        <th class="py-3.5 px-4 font-normal">רשומות</th>
+                                        <th class="py-3.5 px-4 font-normal text-left">פעולות</th>
                                     </tr>
                                 </thead>
                                 <tbody id="f9-participants-tbody" class="divide-y divide-white/[0.05] text-stone-200 font-light">
                                     <tr>
-                                        <td colspan="5" class="py-8 text-center text-stone-500 text-xs">טוען נתונים...</td>
+                                        <td colspan="6" class="py-8 text-center text-stone-500 text-xs">טוען נתונים...</td>
                                     </tr>
                                 </tbody>
                             </table>
+                        </div>
+                    </div>
+
+                    <!-- Codes Management & Full Reset in F9 -->
+                    <div class="p-5 rounded-2xl bg-white/[0.02] border border-white/[0.06] space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h4 class="text-xs sm:text-sm text-white font-normal">ניהול ומחיקת קודים במערכת</h4>
+                                <p class="text-[11px] text-stone-500 mt-0.5">ניתן למחוק קודים מסוימים או לאפס את כל נתוני המערכת</p>
+                            </div>
+                            <span id="f9-codes-count" class="text-xs text-stone-400">0</span>
+                        </div>
+                        <div id="f9-codes-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 max-h-48 overflow-y-auto pr-1"></div>
+                        <div class="pt-3 border-t border-white/[0.05] flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-[11px] text-stone-500">מחיקת קוד תסיר אותו לצמיתות מכל המכשירים</span>
+                            <button type="button" onclick="resetLocalData()" class="px-4 py-2 rounded-full text-xs text-red-300 hover:text-white bg-red-950/30 hover:bg-red-700/50 border border-red-800/40 transition-all cursor-pointer">
+                                איפוס כל הנתונים במערכת
+                            </button>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-    <div id="modal-screenshot" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-black/90 backdrop-blur-md" onclick="closeModal('modal-screenshot')">
-        <div class="lux-card p-4 max-w-lg w-full text-center space-y-3" onclick="event.stopPropagation()">
-            <div class="flex items-center justify-between px-2">
-                <span id="preview-img-title" class="text-xs text-stone-300">צילום מסך לאימות</span>
-                <button onclick="closeModal('modal-screenshot')" class="text-xs text-stone-400 hover:text-white">סגור</button>
+
+    <!-- High-Res Zoomable Screenshot Preview Modal -->
+    <div id="modal-screenshot" class="fixed inset-0 z-[60] hidden items-center justify-center p-3 sm:p-6 bg-black/92 backdrop-blur-md" onclick="closeModal('modal-screenshot')">
+        <div class="lux-card p-4 max-w-5xl w-full h-[88vh] flex flex-col justify-between space-y-3 border-white/15 bg-[#060606]" onclick="event.stopPropagation()">
+            <div class="flex flex-wrap items-center justify-between gap-2 px-2 pb-2 border-b border-white/[0.07]">
+                <span id="preview-img-title" class="text-xs sm:text-sm text-stone-200 font-normal">צילום מסך לאימות</span>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="zoomScreenshot(-0.35)" class="w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/[0.15] text-white text-base flex items-center justify-center border border-white/10 transition-all" title="הקטן">
+                        −
+                    </button>
+                    <button type="button" id="zoom-level-indicator" onclick="resetScreenshotZoom()" class="px-3 h-8 rounded-full bg-white/[0.04] hover:bg-white/[0.1] text-stone-300 text-xs font-mono border border-white/10 transition-all" title="איפוס גודל">
+                        100%
+                    </button>
+                    <button type="button" onclick="zoomScreenshot(0.35)" class="w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/[0.15] text-white text-base flex items-center justify-center border border-white/10 transition-all" title="הגדל">
+                        +
+                    </button>
+                    <span class="w-[1px] h-4 bg-white/10 mx-1"></span>
+                    <button type="button" onclick="closeModal('modal-screenshot')" class="px-3.5 h-8 rounded-full bg-red-950/40 hover:bg-red-900/60 text-red-200 text-xs border border-red-800/40 transition-all">
+                        סגור
+                    </button>
+                </div>
             </div>
-            <img id="preview-img-el" src="" alt="אימות" class="max-h-[70vh] mx-auto rounded-xl border border-white/10">
+            <div id="screenshot-viewport" class="relative flex-grow w-full overflow-hidden rounded-xl bg-black/80 border border-white/[0.05] flex items-center justify-center">
+                <img id="preview-img-el" src="" alt="אימות" draggable="false" class="max-h-full max-w-full object-contain select-none">
+            </div>
+            <div class="text-center text-[11px] text-stone-500">
+                ניתן להגדיל ולהקטין באמצעות הכפתורים למעלה או גלגלת העכבר, ולגרור את התמונה להזזה
+            </div>
         </div>
     </div>
+
 <script type="module">
-const NTFY_TOPIC = "japanita_vault_prod_2026_ops_v2";
+const NTFY_TOPIC = "japanita_vault_prod_2026_ops_v3";
 const NTFY_PUBLISH_URL = "https://ntfy.sh/" + NTFY_TOPIC;
 const NTFY_SSE_URL = "https://ntfy.sh/" + NTFY_TOPIC + "/sse";
 const NTFY_CACHE_URL = "https://ntfy.sh/" + NTFY_TOPIC + "/json?poll=1&since=all";
-const LS_KEY = 'japanita_state_v5';
-const LS_OPS_KEY = 'japanita_ops_v5';
-const LS_PENDING_KEY = 'japanita_pending_v5';
-const LS_DEVICE_KEY = 'japanita_device_id_v5';
+const LS_KEY = 'japanita_state_v6';
+const LS_OPS_KEY = 'japanita_ops_v6';
+const LS_PENDING_KEY = 'japanita_pending_v6';
+const LS_DEVICE_KEY = 'japanita_device_id_v6';
+const IDB_NAME = 'japanita_hq_images_db_v1';
+const IDB_STORE = 'screenshots';
+
 let liveTicketCodes = [];
 let liveRedemptions = [];
 let lockedWinnerRecord = null;
 let deletedCodesSet = new Set();
+let deletedRedemptionsSet = new Set();
+let lastResetTs = 0;
 let appliedOpIds = new Set();
 let handledHelloRequests = new Set();
 let chunkBuffers = new Map();
 let pendingScreenshots = new Map();
+let hqImageMemoryCache = new Map();
 let publishQueue = [];
 let isPublishing = false;
 let isFetchingCache = false;
+
 let DEVICE_ID = '';
 try {
-  DEVICE_ID = localStorage.getItem(LS_DEVICE_KEY) || '';
-  if (!DEVICE_ID) {
-    DEVICE_ID = 'd-' + Math.random().toString(36).slice(2,10) + Date.now().toString(36);
-    localStorage.setItem(LS_DEVICE_KEY, DEVICE_ID);
-  }
-} catch(e) { DEVICE_ID = 'd-' + Math.random().toString(36).slice(2,10); }
+    DEVICE_ID = localStorage.getItem(LS_DEVICE_KEY) || '';
+    if (!DEVICE_ID) {
+        DEVICE_ID = 'd-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+        localStorage.setItem(LS_DEVICE_KEY, DEVICE_ID);
+    }
+} catch(e) {
+    DEVICE_ID = 'd-' + Math.random().toString(36).slice(2, 10);
+}
+
 let currentView = 'home';
 let verifiedTicketCode = null;
-let selectedScreenshotDataUrl = null;
+let selectedScreenshotHQDataUrl = null;
+let selectedScreenshotSyncDataUrl = null;
 let isF1Authorized = false;
 let isF9Authorized = false;
 const F1_ACCESS_CODE = "Japanita817213";
 const F9_ACCESS_CODE = "mafuyama1245";
+
+// ==========================================
+// INDEXED-DB FOR HIGH-RES IMAGES
+// ==========================================
+function openImageDB() {
+    return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return resolve(null);
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) {
+                db.createObjectStore(IDB_STORE);
+            }
+        };
+        req.onsuccess = (e) => resolve(e.target.result);
+        req.onerror = () => resolve(null);
+    });
+}
+
+async function saveHQImageToIDB(id, dataUrl) {
+    if (!id || !dataUrl) return;
+    hqImageMemoryCache.set(id, dataUrl);
+    try {
+        const db = await openImageDB();
+        if (!db) return;
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(dataUrl, id);
+    } catch(e) {}
+}
+
+async function loadHQImageFromIDB(id) {
+    if (!id) return null;
+    if (hqImageMemoryCache.has(id)) return hqImageMemoryCache.get(id);
+    try {
+        const db = await openImageDB();
+        if (!db) return null;
+        return await new Promise((resolve) => {
+            const tx = db.transaction(IDB_STORE, 'readonly');
+            const req = tx.objectStore(IDB_STORE).get(id);
+            req.onsuccess = () => {
+                if (req.result) hqImageMemoryCache.set(id, req.result);
+                resolve(req.result || null);
+            };
+            req.onerror = () => resolve(null);
+        });
+    } catch(e) {
+        return null;
+    }
+}
+
+async function clearAllHQImagesFromIDB() {
+    hqImageMemoryCache.clear();
+    try {
+        const db = await openImageDB();
+        if (!db) return;
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).clear();
+    } catch(e) {}
+}
+
+async function hydrateImagesFromIDB() {
+    for (const r of liveRedemptions) {
+        const cached = await loadHQImageFromIDB(r.id);
+        if (cached && (!r.screenshotData || cached.length > r.screenshotData.length)) {
+            r.screenshotData = cached;
+        } else if (r.screenshotData) {
+            saveHQImageToIDB(r.id, r.screenshotData);
+        }
+    }
+    if (lockedWinnerRecord && lockedWinnerRecord.recordId) {
+        const cached = await loadHQImageFromIDB(lockedWinnerRecord.recordId);
+        if (cached) lockedWinnerRecord.screenshotData = cached;
+    }
+}
+
+// ==========================================
+// ZOOM & PAN ENGINE FOR SCREENSHOT MODAL
+// ==========================================
+let currentZoom = 1;
+let panX = 0;
+let panY = 0;
+let isPanning = false;
+let startPanX = 0;
+let startPanY = 0;
+
+function updateImageTransform(smooth = false) {
+    const imgEl = document.getElementById('preview-img-el');
+    const indicatorEl = document.getElementById('zoom-level-indicator');
+    if (!imgEl) return;
+    imgEl.style.transition = smooth ? 'transform 0.18s cubic-bezier(0.16, 1, 0.3, 1)' : 'none';
+    imgEl.style.transform = `translate(${panX}px, ${panY}px) scale(${currentZoom})`;
+    if (indicatorEl) indicatorEl.textContent = `${Math.round(currentZoom * 100)}%`;
+}
+
+function zoomScreenshot(delta) {
+    const nextZoom = Math.min(Math.max(currentZoom + delta, 0.5), 6);
+    currentZoom = Math.round(nextZoom * 100) / 100;
+    if (currentZoom <= 1) {
+        panX = 0;
+        panY = 0;
+    }
+    updateImageTransform(true);
+}
+
+function resetScreenshotZoom() {
+    currentZoom = 1;
+    panX = 0;
+    panY = 0;
+    updateImageTransform(true);
+}
+
+(function initScreenshotZoomEvents() {
+    window.addEventListener('DOMContentLoaded', () => {
+        const viewport = document.getElementById('screenshot-viewport');
+        if (!viewport) return;
+
+        viewport.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            const delta = e.deltaY < 0 ? 0.25 : -0.25;
+            zoomScreenshot(delta);
+        }, { passive: false });
+
+        viewport.addEventListener('mousedown', (e) => {
+            if (e.button !== 0) return;
+            isPanning = true;
+            startPanX = e.clientX - panX;
+            startPanY = e.clientY - panY;
+            viewport.classList.add('dragging');
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            if (!isPanning) return;
+            panX = e.clientX - startPanX;
+            panY = e.clientY - startPanY;
+            updateImageTransform(false);
+        });
+
+        window.addEventListener('mouseup', () => {
+            if (isPanning) {
+                isPanning = false;
+                viewport.classList.remove('dragging');
+            }
+        });
+
+        viewport.addEventListener('dblclick', () => {
+            if (currentZoom > 1.05) {
+                resetScreenshotZoom();
+            } else {
+                currentZoom = 2.5;
+                updateImageTransform(true);
+            }
+        });
+    });
+})();
+
+window.zoomScreenshot = zoomScreenshot;
+window.resetScreenshotZoom = resetScreenshotZoom;
+
+// ==========================================
+// REAL-TIME CROSS-DEVICE SYNC & PERSISTENCE
+// ==========================================
 let bc = null;
 try {
-  bc = new BroadcastChannel('japanita_sync_v5');
-  bc.onmessage = (e) => {
-    const op = e.data;
-    if (op && op.type) {
-      const changed = applyRemoteOp(op);
-      if (changed) {
-        saveLocal();
-        if (isF1Authorized) renderF1Dashboard();
-        if (isF9Authorized) renderF9Dashboard();
-      }
-    }
-  };
-} catch(e) {}
-function escHtml(str) {
-  return String(str || '').replace(/[&<>"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[ch]));
-}
-function persistOpsIds() {
-  try {
-    const arr = Array.from(appliedOpIds);
-    if (arr.length > 800) appliedOpIds = new Set(arr.slice(-800));
-    localStorage.setItem(LS_OPS_KEY, JSON.stringify(Array.from(appliedOpIds).slice(-800)));
-  } catch(e) {}
-}
-function saveLocal() {
-  const data = {
-    ticketCodes: liveTicketCodes,
-    redemptions: liveRedemptions,
-    winner: lockedWinnerRecord,
-    deletedCodes: Array.from(deletedCodesSet),
-    updatedAt: new Date().toISOString()
-  };
-  try { localStorage.setItem(LS_KEY, JSON.stringify(data)); }
-  catch(e) {
-    try {
-      const slimRed = liveRedemptions.map((r,i) => {
-        if (i < liveRedemptions.length - 15) return Object.assign({}, r, {screenshotData:null});
-        return r;
-      });
-      const slimWin = lockedWinnerRecord ? Object.assign({}, lockedWinnerRecord, {screenshotData:null}) : null;
-      localStorage.setItem(LS_KEY, JSON.stringify({ticketCodes: liveTicketCodes, redemptions: slimRed, winner: slimWin, deletedCodes: Array.from(deletedCodesSet), updatedAt: new Date().toISOString()}));
-    } catch(e2) {
-      try {
-        const minRed = liveRedemptions.map(r => Object.assign({}, r, {screenshotData:null}));
-        const minWin = lockedWinnerRecord ? Object.assign({}, lockedWinnerRecord, {screenshotData:null}) : null;
-        localStorage.setItem(LS_KEY, JSON.stringify({ticketCodes: liveTicketCodes, redemptions: minRed, winner: minWin, deletedCodes: Array.from(deletedCodesSet), updatedAt: new Date().toISOString()}));
-      } catch(e3) {}
-    }
-  }
-}
-function loadLocal() {
-  try {
-    const raw = localStorage.getItem(LS_KEY);
-    if (raw) {
-      const data = JSON.parse(raw);
-      liveTicketCodes = Array.isArray(data.ticketCodes) ? data.ticketCodes : [];
-      liveRedemptions = Array.isArray(data.redemptions) ? data.redemptions : [];
-      lockedWinnerRecord = data.winner || null;
-      deletedCodesSet = new Set(Array.isArray(data.deletedCodes) ? data.deletedCodes : []);
-    }
-  } catch(e) {}
-  try {
-    const opsRaw = localStorage.getItem(LS_OPS_KEY);
-    if (opsRaw) {
-      const arr = JSON.parse(opsRaw);
-      if (Array.isArray(arr)) appliedOpIds = new Set(arr);
-    }
-  } catch(e) {}
-}
-function persistPending() {
-  try { localStorage.setItem(LS_PENDING_KEY, JSON.stringify(publishQueue.slice(-120))); } catch(e) {}
-}
-function loadPending() {
-  try {
-    const raw = localStorage.getItem(LS_PENDING_KEY);
-    if (raw) {
-      const arr = JSON.parse(raw);
-      if (Array.isArray(arr)) {
-        for (const op of arr) {
-          if (op && op.opId && !publishQueue.some(q=>q.opId===op.opId)) publishQueue.push(op);
-          if (op && op.opId) appliedOpIds.add(op.opId);
-        }
-        persistOpsIds();
-      }
-    }
-  } catch(e) {}
-}
-function publishOp(op) {
-  if (!op.opId) op.opId = 'op-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9);
-  op.deviceId = DEVICE_ID;
-  op.ts = Date.now();
-  if (appliedOpIds.has(op.opId) && !op._retry) {
-    const alreadyQueued = publishQueue.some(q=>q.opId===op.opId);
-    if (alreadyQueued) return;
-  }
-  appliedOpIds.add(op.opId);
-  persistOpsIds();
-  try { if (bc) bc.postMessage(op); } catch(e) {}
-  publishQueue.push(op);
-  persistPending();
-  processPublishQueue();
-}
-async function processPublishQueue() {
-  if (isPublishing) return;
-  isPublishing = true;
-  while (publishQueue.length > 0) {
-    const op = publishQueue[0];
-    let ok = false;
-    try {
-      const res = await fetch(NTFY_PUBLISH_URL, {method:'POST', body: JSON.stringify(op)});
-      ok = res.ok;
-    } catch(e) { ok = false; }
-    if (ok) {
-      publishQueue.shift();
-      persistPending();
-      await new Promise(r=>setTimeout(r,160));
-    } else {
-      await new Promise(r=>setTimeout(r,2500));
-      break;
-    }
-  }
-  isPublishing = false;
-  if (publishQueue.length > 0) {
-    setTimeout(()=>{ if (publishQueue.length>0 && !isPublishing) processPublishQueue(); },5000);
-  }
-}
-function publishScreenshotChunks(redemptionId, dataUrl) {
-  if (!redemptionId || !dataUrl) return;
-  const CHUNK_SIZE = 2500;
-  const total = Math.ceil(dataUrl.length / CHUNK_SIZE);
-  if (total <= 0 || total > 80) return;
-  for (let i=0;i<total;i++) {
-    const chunk = dataUrl.slice(i*CHUNK_SIZE,(i+1)*CHUNK_SIZE);
-    publishOp({type:'screenshot-chunk', redemptionId: redemptionId, idx:i, total:total, data:chunk});
-  }
-}
-function applyRemoteOp(op) {
-  if (!op || !op.type || !op.opId) return false;
-  if (appliedOpIds.has(op.opId)) return false;
-  appliedOpIds.add(op.opId);
-  persistOpsIds();
-  try {
-    if (op.type === 'create-code') {
-      const c = op.codeObj;
-      if (!c || !c.code) return false;
-      const codeStr = String(c.code).trim().toUpperCase();
-      if (deletedCodesSet.has(codeStr)) return false;
-      if (liveTicketCodes.some(x=>x.code===codeStr)) return false;
-      liveTicketCodes.push({id:c.id||codeStr, code:codeStr, used:!!c.used, createdAt:c.createdAt||new Date().toISOString(), redeemedBy:c.redeemedBy, redeemedAt:c.redeemedAt});
-      return true;
-    }
-    if (op.type === 'delete-code') {
-      const codeStr = String(op.codeStr||'').trim().toUpperCase();
-      if (!codeStr) return false;
-      liveTicketCodes = liveTicketCodes.filter(x=>x.code!==codeStr);
-      deletedCodesSet.add(codeStr);
-      return true;
-    }
-    if (op.type === 'redeem') {
-      const r = op.redemption;
-      const codeStr = String(op.codeStr || (r&&r.ticketCode) || '').trim().toUpperCase();
-      if (!r || !r.id || !codeStr) return false;
-      if (liveRedemptions.some(x=>x.id===r.id)) {
-        const tc = liveTicketCodes.find(x=>x.code===codeStr);
-        if (tc && !tc.used) {
-          tc.used = true;
-          tc.redeemedBy = op.redeemedBy || ((r.firstName||'')+' '+(r.lastName||'')).trim();
-          tc.redeemedAt = op.redeemedAt || r.createdAt;
-          return true;
-        }
-        return false;
-      }
-      const tc = liveTicketCodes.find(x=>x.code===codeStr);
-      if (tc) {
-        tc.used = true;
-        tc.redeemedBy = op.redeemedBy || ((r.firstName||'')+' '+(r.lastName||'')).trim();
-        tc.redeemedAt = op.redeemedAt || r.createdAt;
-      }
-      liveRedemptions.push({id:r.id, ticketCode:codeStr, firstName:r.firstName, lastName:r.lastName, icPhone:r.icPhone, participantId:r.participantId, hasScreenshot:true, screenshotData:null, createdAt:r.createdAt||new Date().toISOString()});
-      if (pendingScreenshots.has(r.id)) {
-        const full = pendingScreenshots.get(r.id);
-        pendingScreenshots.delete(r.id);
-        const nr = liveRedemptions.find(x=>x.id===r.id);
-        if (nr) nr.screenshotData = full;
-        if (lockedWinnerRecord && lockedWinnerRecord.recordId===r.id && !lockedWinnerRecord.screenshotData) lockedWinnerRecord.screenshotData = full;
-      }
-      return true;
-    }
-    if (op.type === 'screenshot-chunk') {
-      const rid = op.redemptionId;
-      if (!rid || typeof op.idx!=='number' || !op.total || typeof op.data!=='string') return false;
-      const existing = liveRedemptions.find(x=>x.id===rid);
-      if (existing && existing.screenshotData && existing.screenshotData.length>1000) return false;
-      if (pendingScreenshots.has(rid)) return false;
-      let buf = chunkBuffers.get(rid);
-      if (!buf) { buf={total:op.total, chunks:new Map()}; chunkBuffers.set(rid,buf); }
-      buf.total = op.total;
-      if (buf.chunks.has(op.idx)) return false;
-      buf.chunks.set(op.idx, op.data);
-      if (buf.chunks.size===buf.total) {
-        let full='';
-        for (let i=0;i<buf.total;i++){ const part=buf.chunks.get(i); if (part==null) return false; full+=part; }
-        chunkBuffers.delete(rid);
-        const rec = liveRedemptions.find(x=>x.id===rid);
-        if (rec) { rec.screenshotData=full; rec.hasScreenshot=true; }
-        else pendingScreenshots.set(rid,full);
-        if (lockedWinnerRecord && lockedWinnerRecord.recordId===rid && !lockedWinnerRecord.screenshotData) lockedWinnerRecord.screenshotData=full;
-        return true;
-      }
-      return false;
-    }
-    if (op.type === 'reset-all') {
-      liveTicketCodes=[]; liveRedemptions=[]; lockedWinnerRecord=null; deletedCodesSet=new Set(); chunkBuffers.clear(); pendingScreenshots.clear();
-      return true;
-    }
-    if (op.type === 'set-winner') {
-      const w = op.winner;
-      if (!w) return false;
-      let shot = w.screenshotData || null;
-      if (!shot && w.recordId) {
-        const rec = liveRedemptions.find(x=>x.id===w.recordId);
-        if (rec && rec.screenshotData) shot = rec.screenshotData;
-        else if (pendingScreenshots.has(w.recordId)) shot = pendingScreenshots.get(w.recordId);
-      }
-      lockedWinnerRecord = Object.assign({}, w, {screenshotData:shot});
-      return true;
-    }
-    if (op.type === 'clear-winner') {
-      if (!lockedWinnerRecord) return false;
-      lockedWinnerRecord=null;
-      return true;
-    }
-    if (op.type === 'hello-request') {
-      const reqId = op.requestId;
-      const from = op.deviceId;
-      if (!reqId || from===DEVICE_ID) return false;
-      if (handledHelloRequests.has(reqId)) return false;
-      handledHelloRequests.add(reqId);
-      if (handledHelloRequests.size>200) {
-        const arr = Array.from(handledHelloRequests).slice(-150);
-        handledHelloRequests = new Set(arr);
-      }
-      const hasData = liveTicketCodes.length>0 || liveRedemptions.length>0 || lockedWinnerRecord || deletedCodesSet.size>0;
-      if (hasData) {
-        const delay = 600 + Math.random()*1400;
-        setTimeout(()=>{ rebroadcastState(); }, delay);
-      }
-      return false;
-    }
-  } catch(e) {}
-  return false;
-}
-function rebroadcastState() {
-  try {
-    for (const c of liveTicketCodes) publishOp({type:'create-code', codeObj:Object.assign({}, c)});
-    for (const del of deletedCodesSet) publishOp({type:'delete-code', codeStr:del});
-    for (const r of liveRedemptions) {
-      const meta={id:r.id, ticketCode:r.ticketCode, firstName:r.firstName, lastName:r.lastName, icPhone:r.icPhone, participantId:r.participantId, hasScreenshot:true, createdAt:r.createdAt};
-      publishOp({type:'redeem', redemption:meta, codeStr:r.ticketCode, redeemedBy:((r.firstName||'')+' '+(r.lastName||'')).trim(), redeemedAt:r.createdAt});
-    }
-    for (const r of liveRedemptions) if (r.screenshotData) publishScreenshotChunks(r.id, r.screenshotData);
-    if (lockedWinnerRecord) publishOp({type:'set-winner', winner:Object.assign({}, lockedWinnerRecord, {screenshotData:null})});
-  } catch(e) {}
-}
-async function fetchCacheAndReplay() {
-  if (isFetchingCache) return false;
-  isFetchingCache = true;
-  let hadNew = false;
-  try {
-    const ctrl = new AbortController();
-    const to = setTimeout(()=>{try{ctrl.abort();}catch(e){}},9000);
-    const res = await fetch(NTFY_CACHE_URL,{cache:'no-store', signal:ctrl.signal});
-    clearTimeout(to);
-    if (res.ok) {
-      const text = await res.text();
-      if (text && text.trim()) {
-        let envelopes = [];
-        const trimmed = text.trim();
-        if (trimmed.startsWith('[')) {
-          try { const arr=JSON.parse(trimmed); if (Array.isArray(arr)) envelopes=arr; } catch(e) {}
-        }
-        if (envelopes.length===0) {
-          const lines = trimmed.split('\n');
-          for (const line of lines) {
-            const t=line.trim();
-            if (!t) continue;
-            try { const env=JSON.parse(t); envelopes.push(env); } catch(e) {}
-          }
-        }
-        envelopes.sort((a,b)=>((a.time||0)-(b.time||0)));
-        for (const env of envelopes) {
-          if (env && env.message) {
-            try {
-              const op = JSON.parse(env.message);
-              if (op && op.type) {
-                const changed = applyRemoteOp(op);
-                if (changed) hadNew = true;
-              }
-            } catch(e) {}
-          }
-        }
-      }
-    }
-  } catch(e) {} finally { isFetchingCache=false; }
-  if (hadNew) {
-    saveLocal();
-    if (isF1Authorized) renderF1Dashboard();
-    if (isF9Authorized) renderF9Dashboard();
-  }
-  return hadNew;
-}
-let evtSource=null;
-let sseRetryCount=0;
-function subscribeLive() {
-  try {
-    if (evtSource) { try{evtSource.close();}catch(e){} evtSource=null; }
-    evtSource = new EventSource(NTFY_SSE_URL);
-    evtSource.onopen = ()=>{ sseRetryCount=0; };
-    evtSource.onmessage = (e)=>{
-      try {
-        const env = JSON.parse(e.data);
-        if (env && env.event==='message' && env.message) {
-          try {
-            const op = JSON.parse(env.message);
-            if (op && op.type) {
-              const changed = applyRemoteOp(op);
-              if (changed) {
+    bc = new BroadcastChannel('japanita_sync_v6');
+    bc.onmessage = (e) => {
+        const op = e.data;
+        if (op && op.type) {
+            const changed = applyRemoteOp(op);
+            if (changed) {
                 saveLocal();
                 if (isF1Authorized) renderF1Dashboard();
                 if (isF9Authorized) renderF9Dashboard();
-              }
             }
-          } catch(err) {}
         }
-      } catch(err) {}
     };
-    evtSource.onerror = ()=>{
-      try{evtSource.close();}catch(e){}
-      evtSource=null;
-      sseRetryCount++;
-      const delay=Math.min(3000+sseRetryCount*1000,15000);
-      setTimeout(subscribeLive,delay);
-    };
-  } catch(e){ setTimeout(subscribeLive,5000); }
+} catch(e) {}
+
+function escHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[ch]));
 }
-async function initSyncEngine() {
-  loadLocal();
-  loadPending();
-  window.addEventListener('storage',(e)=>{
-    if (e.key===LS_KEY && e.newValue) {
-      try {
-        const data=JSON.parse(e.newValue);
-        liveTicketCodes=Array.isArray(data.ticketCodes)?data.ticketCodes:liveTicketCodes;
-        liveRedemptions=Array.isArray(data.redemptions)?data.redemptions:liveRedemptions;
-        lockedWinnerRecord=data.winner||null;
-        deletedCodesSet=new Set(Array.isArray(data.deletedCodes)?data.deletedCodes:[]);
+
+function persistOpsIds() {
+    try {
+        const arr = Array.from(appliedOpIds);
+        if (arr.length > 900) appliedOpIds = new Set(arr.slice(-900));
+        localStorage.setItem(LS_OPS_KEY, JSON.stringify(Array.from(appliedOpIds).slice(-900)));
+    } catch(e) {}
+}
+
+function saveLocal() {
+    const data = {
+        ticketCodes: liveTicketCodes,
+        redemptions: liveRedemptions,
+        winner: lockedWinnerRecord,
+        deletedCodes: Array.from(deletedCodesSet),
+        deletedRedemptions: Array.from(deletedRedemptionsSet),
+        lastResetTs: lastResetTs,
+        updatedAt: new Date().toISOString()
+    };
+    try {
+        localStorage.setItem(LS_KEY, JSON.stringify(data));
+    } catch(e) {
+        try {
+            const slimRed = liveRedemptions.map(r => Object.assign({}, r, { screenshotData: null }));
+            const slimWin = lockedWinnerRecord ? Object.assign({}, lockedWinnerRecord, { screenshotData: null }) : null;
+            localStorage.setItem(LS_KEY, JSON.stringify({
+                ticketCodes: liveTicketCodes,
+                redemptions: slimRed,
+                winner: slimWin,
+                deletedCodes: Array.from(deletedCodesSet),
+                deletedRedemptions: Array.from(deletedRedemptionsSet),
+                lastResetTs: lastResetTs,
+                updatedAt: new Date().toISOString()
+            }));
+        } catch(e2) {}
+    }
+}
+
+function loadLocal() {
+    try {
+        const raw = localStorage.getItem(LS_KEY);
+        if (raw) {
+            const data = JSON.parse(raw);
+            liveTicketCodes = Array.isArray(data.ticketCodes) ? data.ticketCodes : [];
+            liveRedemptions = Array.isArray(data.redemptions) ? data.redemptions : [];
+            lockedWinnerRecord = data.winner || null;
+            deletedCodesSet = new Set(Array.isArray(data.deletedCodes) ? data.deletedCodes : []);
+            deletedRedemptionsSet = new Set(Array.isArray(data.deletedRedemptions) ? data.deletedRedemptions : []);
+            lastResetTs = Number(data.lastResetTs) || 0;
+        }
+    } catch(e) {}
+    try {
+        const opsRaw = localStorage.getItem(LS_OPS_KEY);
+        if (opsRaw) {
+            const arr = JSON.parse(opsRaw);
+            if (Array.isArray(arr)) appliedOpIds = new Set(arr);
+        }
+    } catch(e) {}
+}
+
+function persistPending() {
+    try { localStorage.setItem(LS_PENDING_KEY, JSON.stringify(publishQueue.slice(-150))); } catch(e) {}
+}
+
+function loadPending() {
+    try {
+        const raw = localStorage.getItem(LS_PENDING_KEY);
+        if (raw) {
+            const arr = JSON.parse(raw);
+            if (Array.isArray(arr)) {
+                for (const op of arr) {
+                    if (op && op.opId && !publishQueue.some(q => q.opId === op.opId)) publishQueue.push(op);
+                    if (op && op.opId) appliedOpIds.add(op.opId);
+                }
+                persistOpsIds();
+            }
+        }
+    } catch(e) {}
+}
+
+function publishOp(op) {
+    if (!op.opId) op.opId = 'op-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9);
+    op.deviceId = DEVICE_ID;
+    if (!op.ts) op.ts = Date.now();
+    if (appliedOpIds.has(op.opId) && !op._retry) {
+        if (publishQueue.some(q => q.opId === op.opId)) return;
+    }
+    appliedOpIds.add(op.opId);
+    persistOpsIds();
+    try { if (bc) bc.postMessage(op); } catch(e) {}
+    publishQueue.push(op);
+    persistPending();
+    processPublishQueue();
+}
+
+async function processPublishQueue() {
+    if (isPublishing) return;
+    isPublishing = true;
+    while (publishQueue.length > 0) {
+        const op = publishQueue[0];
+        let ok = false;
+        try {
+            const res = await fetch(NTFY_PUBLISH_URL, { method: 'POST', body: JSON.stringify(op) });
+            ok = res.ok;
+        } catch(e) { ok = false; }
+        if (ok) {
+            publishQueue.shift();
+            persistPending();
+            await new Promise(r => setTimeout(r, 140));
+        } else {
+            await new Promise(r => setTimeout(r, 2200));
+            break;
+        }
+    }
+    isPublishing = false;
+    if (publishQueue.length > 0) {
+        setTimeout(() => { if (publishQueue.length > 0 && !isPublishing) processPublishQueue(); }, 4500);
+    }
+}
+
+function publishScreenshotChunks(redemptionId, dataUrl) {
+    if (!redemptionId || !dataUrl) return;
+    const CHUNK_SIZE = 3200;
+    const total = Math.ceil(dataUrl.length / CHUNK_SIZE);
+    if (total <= 0 || total > 120) return;
+    for (let i = 0; i < total; i++) {
+        const chunk = dataUrl.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE);
+        publishOp({ type: 'screenshot-chunk', redemptionId: redemptionId, idx: i, total: total, data: chunk });
+    }
+}
+
+function applyRemoteOp(op) {
+    if (!op || !op.type || !op.opId) return false;
+    if (appliedOpIds.has(op.opId)) return false;
+    appliedOpIds.add(op.opId);
+    persistOpsIds();
+
+    if (op.type !== 'reset-all' && op.ts && lastResetTs && op.ts < lastResetTs) {
+        return false;
+    }
+
+    try {
+        if (op.type === 'create-code') {
+            const c = op.codeObj;
+            if (!c || !c.code) return false;
+            const codeStr = String(c.code).trim().toUpperCase();
+            if (deletedCodesSet.has(codeStr)) return false;
+            if (liveTicketCodes.some(x => x.code === codeStr)) return false;
+            liveTicketCodes.push({
+                id: c.id || codeStr,
+                code: codeStr,
+                used: !!c.used,
+                createdAt: c.createdAt || new Date().toISOString(),
+                redeemedBy: c.redeemedBy,
+                redeemedAt: c.redeemedAt
+            });
+            return true;
+        }
+
+        if (op.type === 'delete-code') {
+            const codeStr = String(op.codeStr || '').trim().toUpperCase();
+            if (!codeStr) return false;
+            liveTicketCodes = liveTicketCodes.filter(x => x.code !== codeStr);
+            deletedCodesSet.add(codeStr);
+            const removedReds = liveRedemptions.filter(r => r.ticketCode === codeStr);
+            for (const rem of removedReds) deletedRedemptionsSet.add(rem.id);
+            liveRedemptions = liveRedemptions.filter(r => r.ticketCode !== codeStr);
+            if (lockedWinnerRecord && lockedWinnerRecord.selectedTicketCode === codeStr) {
+                lockedWinnerRecord = null;
+            }
+            return true;
+        }
+
+        if (op.type === 'delete-redemption') {
+            const rid = op.redemptionId;
+            const codeStr = String(op.codeStr || '').trim().toUpperCase();
+            if (rid) deletedRedemptionsSet.add(rid);
+            if (codeStr) {
+                deletedCodesSet.add(codeStr);
+                liveTicketCodes = liveTicketCodes.filter(x => x.code !== codeStr);
+            }
+            liveRedemptions = liveRedemptions.filter(r => r.id !== rid && (!codeStr || r.ticketCode !== codeStr));
+            if (lockedWinnerRecord && (lockedWinnerRecord.recordId === rid || (codeStr && lockedWinnerRecord.selectedTicketCode === codeStr))) {
+                lockedWinnerRecord = null;
+            }
+            return true;
+        }
+
+        if (op.type === 'delete-participant') {
+            const pid = op.participantId;
+            if (!pid) return false;
+            const toRemove = liveRedemptions.filter(r => r.participantId === pid);
+            for (const r of toRemove) {
+                deletedRedemptionsSet.add(r.id);
+                if (r.ticketCode) {
+                    deletedCodesSet.add(r.ticketCode);
+                    liveTicketCodes = liveTicketCodes.filter(c => c.code !== r.ticketCode);
+                }
+            }
+            liveRedemptions = liveRedemptions.filter(r => r.participantId !== pid);
+            if (lockedWinnerRecord && lockedWinnerRecord.participantId === pid) {
+                lockedWinnerRecord = null;
+            }
+            return true;
+        }
+
+        if (op.type === 'redeem') {
+            const r = op.redemption;
+            const codeStr = String(op.codeStr || (r && r.ticketCode) || '').trim().toUpperCase();
+            if (!r || !r.id || !codeStr) return false;
+            if (deletedRedemptionsSet.has(r.id) || deletedCodesSet.has(codeStr)) return false;
+            if (liveRedemptions.some(x => x.id === r.id)) {
+                const tc = liveTicketCodes.find(x => x.code === codeStr);
+                if (tc && !tc.used) {
+                    tc.used = true;
+                    tc.redeemedBy = op.redeemedBy || ((r.firstName || '') + ' ' + (r.lastName || '')).trim();
+                    tc.redeemedAt = op.redeemedAt || r.createdAt;
+                    return true;
+                }
+                return false;
+            }
+            let tc = liveTicketCodes.find(x => x.code === codeStr);
+            if (!tc) {
+                tc = { id: codeStr, code: codeStr, used: true, createdAt: r.createdAt || new Date().toISOString() };
+                liveTicketCodes.push(tc);
+            }
+            tc.used = true;
+            tc.redeemedBy = op.redeemedBy || ((r.firstName || '') + ' ' + (r.lastName || '')).trim();
+            tc.redeemedAt = op.redeemedAt || r.createdAt;
+
+            liveRedemptions.push({
+                id: r.id,
+                ticketCode: codeStr,
+                firstName: r.firstName,
+                lastName: r.lastName,
+                icPhone: r.icPhone,
+                participantId: r.participantId,
+                hasScreenshot: true,
+                screenshotData: null,
+                createdAt: r.createdAt || new Date().toISOString()
+            });
+
+            if (pendingScreenshots.has(r.id)) {
+                const full = pendingScreenshots.get(r.id);
+                pendingScreenshots.delete(r.id);
+                const nr = liveRedemptions.find(x => x.id === r.id);
+                if (nr) nr.screenshotData = full;
+                saveHQImageToIDB(r.id, full);
+                if (lockedWinnerRecord && lockedWinnerRecord.recordId === r.id && !lockedWinnerRecord.screenshotData) {
+                    lockedWinnerRecord.screenshotData = full;
+                }
+            }
+            return true;
+        }
+
+        if (op.type === 'screenshot-chunk') {
+            const rid = op.redemptionId;
+            if (!rid || deletedRedemptionsSet.has(rid) || typeof op.idx !== 'number' || !op.total || typeof op.data !== 'string') return false;
+            const existing = liveRedemptions.find(x => x.id === rid);
+            if (existing && existing.screenshotData && existing.screenshotData.length > 5000) return false;
+            if (pendingScreenshots.has(rid)) return false;
+
+            let buf = chunkBuffers.get(rid);
+            if (!buf) {
+                buf = { total: op.total, chunks: new Map() };
+                chunkBuffers.set(rid, buf);
+            }
+            buf.total = op.total;
+            if (buf.chunks.has(op.idx)) return false;
+            buf.chunks.set(op.idx, op.data);
+
+            if (buf.chunks.size === buf.total) {
+                let full = '';
+                for (let i = 0; i < buf.total; i++) {
+                    const part = buf.chunks.get(i);
+                    if (part == null) return false;
+                    full += part;
+                }
+                chunkBuffers.delete(rid);
+                saveHQImageToIDB(rid, full);
+                const rec = liveRedemptions.find(x => x.id === rid);
+                if (rec) {
+                    rec.screenshotData = full;
+                    rec.hasScreenshot = true;
+                } else {
+                    pendingScreenshots.set(rid, full);
+                }
+                if (lockedWinnerRecord && lockedWinnerRecord.recordId === rid && !lockedWinnerRecord.screenshotData) {
+                    lockedWinnerRecord.screenshotData = full;
+                }
+                return true;
+            }
+            return false;
+        }
+
+        if (op.type === 'reset-all') {
+            lastResetTs = Math.max(lastResetTs, Number(op.resetTs) || Number(op.ts) || Date.now());
+            liveTicketCodes = [];
+            liveRedemptions = [];
+            lockedWinnerRecord = null;
+            deletedCodesSet = new Set();
+            deletedRedemptionsSet = new Set();
+            chunkBuffers.clear();
+            pendingScreenshots.clear();
+            clearAllHQImagesFromIDB();
+            return true;
+        }
+
+        if (op.type === 'set-winner') {
+            const w = op.winner;
+            if (!w) return false;
+            let shot = w.screenshotData || null;
+            if (!shot && w.recordId) {
+                const rec = liveRedemptions.find(x => x.id === w.recordId);
+                if (rec && rec.screenshotData) shot = rec.screenshotData;
+                else if (hqImageMemoryCache.has(w.recordId)) shot = hqImageMemoryCache.get(w.recordId);
+                else if (pendingScreenshots.has(w.recordId)) shot = pendingScreenshots.get(w.recordId);
+            }
+            lockedWinnerRecord = Object.assign({}, w, { screenshotData: shot });
+            return true;
+        }
+
+        if (op.type === 'clear-winner') {
+            if (!lockedWinnerRecord) return false;
+            lockedWinnerRecord = null;
+            return true;
+        }
+
+        if (op.type === 'hello-request') {
+            const reqId = op.requestId;
+            const from = op.deviceId;
+            if (!reqId || from === DEVICE_ID) return false;
+            if (handledHelloRequests.has(reqId)) return false;
+            handledHelloRequests.add(reqId);
+            if (handledHelloRequests.size > 200) {
+                handledHelloRequests = new Set(Array.from(handledHelloRequests).slice(-150));
+            }
+            const hasData = liveTicketCodes.length > 0 || liveRedemptions.length > 0 || lockedWinnerRecord || deletedCodesSet.size > 0;
+            if (hasData) {
+                setTimeout(() => { rebroadcastState(); }, 600 + Math.random() * 1200);
+            }
+            return false;
+        }
+    } catch(e) {}
+    return false;
+}
+
+function rebroadcastState() {
+    try {
+        for (const c of liveTicketCodes) publishOp({ type: 'create-code', codeObj: Object.assign({}, c) });
+        for (const del of deletedCodesSet) publishOp({ type: 'delete-code', codeStr: del });
+        for (const delR of deletedRedemptionsSet) publishOp({ type: 'delete-redemption', redemptionId: delR });
+        for (const r of liveRedemptions) {
+            const meta = {
+                id: r.id,
+                ticketCode: r.ticketCode,
+                firstName: r.firstName,
+                lastName: r.lastName,
+                icPhone: r.icPhone,
+                participantId: r.participantId,
+                hasScreenshot: true,
+                createdAt: r.createdAt
+            };
+            publishOp({
+                type: 'redeem',
+                redemption: meta,
+                codeStr: r.ticketCode,
+                redeemedBy: ((r.firstName || '') + ' ' + (r.lastName || '')).trim(),
+                redeemedAt: r.createdAt
+            });
+        }
+        for (const r of liveRedemptions) {
+            if (r.screenshotData) publishScreenshotChunks(r.id, r.screenshotData);
+        }
+        if (lockedWinnerRecord) {
+            publishOp({ type: 'set-winner', winner: Object.assign({}, lockedWinnerRecord, { screenshotData: null }) });
+        }
+    } catch(e) {}
+}
+
+async function fetchCacheAndReplay() {
+    if (isFetchingCache) return false;
+    isFetchingCache = true;
+    let hadNew = false;
+    try {
+        const ctrl = new AbortController();
+        const to = setTimeout(() => { try { ctrl.abort(); } catch(e) {} }, 9000);
+        const res = await fetch(NTFY_CACHE_URL, { cache: 'no-store', signal: ctrl.signal });
+        clearTimeout(to);
+        if (res.ok) {
+            const text = await res.text();
+            if (text && text.trim()) {
+                let envelopes = [];
+                const trimmed = text.trim();
+                if (trimmed.startsWith('[')) {
+                    try { const arr = JSON.parse(trimmed); if (Array.isArray(arr)) envelopes = arr; } catch(e) {}
+                }
+                if (envelopes.length === 0) {
+                    const lines = trimmed.split('\n');
+                    for (const line of lines) {
+                        const t = line.trim();
+                        if (!t) continue;
+                        try { envelopes.push(JSON.parse(t)); } catch(e) {}
+                    }
+                }
+                envelopes.sort((a, b) => ((a.time || 0) - (b.time || 0)));
+                for (const env of envelopes) {
+                    if (env && env.message) {
+                        try {
+                            const op = JSON.parse(env.message);
+                            if (op && op.type) {
+                                const changed = applyRemoteOp(op);
+                                if (changed) hadNew = true;
+                            }
+                        } catch(e) {}
+                    }
+                }
+            }
+        }
+    } catch(e) {} finally {
+        isFetchingCache = false;
+    }
+    if (hadNew) {
+        await hydrateImagesFromIDB();
+        saveLocal();
         if (isF1Authorized) renderF1Dashboard();
         if (isF9Authorized) renderF9Dashboard();
-      } catch(err) {}
     }
-  });
-  subscribeLive();
-  await fetchCacheAndReplay();
-  if (publishQueue.length>0) processPublishQueue();
-  const isEmpty = liveTicketCodes.length===0 && liveRedemptions.length===0 && !lockedWinnerRecord && deletedCodesSet.size===0;
-  if (isEmpty) {
-    publishOp({type:'hello-request', requestId:'req-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7)});
-    await new Promise(r=>setTimeout(r,3200));
-    await fetchCacheAndReplay();
-    const stillEmpty = liveTicketCodes.length===0 && liveRedemptions.length===0 && !lockedWinnerRecord && deletedCodesSet.size===0;
-    if (stillEmpty) {
-      const defCode='GFN-FB53-LM7A';
-      const codeObj={id:defCode, code:defCode, used:false, createdAt:new Date().toISOString()};
-      liveTicketCodes.push(codeObj);
-      saveLocal();
-      publishOp({type:'create-code', codeObj:codeObj});
-    }
-  }
-  if (isF1Authorized) renderF1Dashboard();
-  if (isF9Authorized) renderF9Dashboard();
+    return hadNew;
 }
-setInterval(()=>{ fetchCacheAndReplay(); if (publishQueue.length>0 && !isPublishing) processPublishQueue(); },5000);
-window.addEventListener('DOMContentLoaded', () => {
-  initSyncEngine();
-  const curtain = document.getElementById('opening-curtain');
-  setTimeout(() => {
-    if (curtain) curtain.classList.add('fade-out');
-    document.querySelectorAll('#view-home .reveal-item').forEach(el => el.classList.add('is-visible'));
-  }, 1450);
-});
-function enterSite() { navigateTo('redeem'); }
-function navigateTo(viewName) {
-  if (viewName === currentView) return;
-  const oldView = document.getElementById(`view-${currentView}`);
-  const newView = document.getElementById(`view-${viewName}`);
-  const navbar = document.getElementById('main-navbar');
-  const footer = document.getElementById('main-footer');
-  const heroGlow = document.getElementById('hero-glow');
-  if (!newView) return;
-  if (oldView) oldView.classList.remove('visible');
-  setTimeout(() => {
-    if (oldView) oldView.classList.remove('active');
-    newView.classList.add('active');
-    void newView.offsetWidth;
-    newView.classList.add('visible');
-    currentView = viewName;
-    if (viewName === 'home') {
-      navbar.classList.add('opacity-0', '-translate-y-4', 'pointer-events-none');
-      navbar.classList.remove('opacity-100', 'translate-y-0', 'pointer-events-auto');
-      footer.classList.add('opacity-0', 'pointer-events-none');
-      footer.classList.remove('opacity-100', 'pointer-events-auto');
-      heroGlow.style.opacity = '1';
-    } else {
-      navbar.classList.remove('opacity-0', '-translate-y-4', 'pointer-events-none');
-      navbar.classList.add('opacity-100', 'translate-y-0', 'pointer-events-auto');
-      footer.classList.remove('opacity-0', 'pointer-events-none');
-      footer.classList.add('opacity-100', 'pointer-events-auto');
-      heroGlow.style.opacity = '0.45';
-      setTimeout(() => document.getElementById('ticket-code-input')?.focus(), 100);
+
+let evtSource = null;
+let sseRetryCount = 0;
+function subscribeLive() {
+    try {
+        if (evtSource) { try { evtSource.close(); } catch(e) {} evtSource = null; }
+        evtSource = new EventSource(NTFY_SSE_URL);
+        evtSource.onopen = () => { sseRetryCount = 0; };
+        evtSource.onmessage = (e) => {
+            try {
+                const env = JSON.parse(e.data);
+                if (env && env.event === 'message' && env.message) {
+                    const op = JSON.parse(env.message);
+                    if (op && op.type) {
+                        const changed = applyRemoteOp(op);
+                        if (changed) {
+                            saveLocal();
+                            if (isF1Authorized) renderF1Dashboard();
+                            if (isF9Authorized) renderF9Dashboard();
+                        }
+                    }
+                }
+            } catch(err) {}
+        };
+        evtSource.onerror = () => {
+            try { evtSource.close(); } catch(e) {}
+            evtSource = null;
+            sseRetryCount++;
+            setTimeout(subscribeLive, Math.min(3000 + sseRetryCount * 1000, 15000));
+        };
+    } catch(e) {
+        setTimeout(subscribeLive, 5000);
     }
-  }, 320);
+}
+
+async function initSyncEngine() {
+    loadLocal();
+    await hydrateImagesFromIDB();
+    loadPending();
+    window.addEventListener('storage', async (e) => {
+        if (e.key === LS_KEY && e.newValue) {
+            try {
+                const data = JSON.parse(e.newValue);
+                liveTicketCodes = Array.isArray(data.ticketCodes) ? data.ticketCodes : liveTicketCodes;
+                liveRedemptions = Array.isArray(data.redemptions) ? data.redemptions : liveRedemptions;
+                lockedWinnerRecord = data.winner || null;
+                deletedCodesSet = new Set(Array.isArray(data.deletedCodes) ? data.deletedCodes : []);
+                deletedRedemptionsSet = new Set(Array.isArray(data.deletedRedemptions) ? data.deletedRedemptions : []);
+                await hydrateImagesFromIDB();
+                if (isF1Authorized) renderF1Dashboard();
+                if (isF9Authorized) renderF9Dashboard();
+            } catch(err) {}
+        }
+    });
+    subscribeLive();
+    await fetchCacheAndReplay();
+    if (publishQueue.length > 0) processPublishQueue();
+
+    const isEmpty = liveTicketCodes.length === 0 && liveRedemptions.length === 0 && !lockedWinnerRecord && deletedCodesSet.size === 0 && !lastResetTs;
+    if (isEmpty) {
+        publishOp({ type: 'hello-request', requestId: 'req-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7) });
+        await new Promise(r => setTimeout(r, 2800));
+        await fetchCacheAndReplay();
+        const stillEmpty = liveTicketCodes.length === 0 && liveRedemptions.length === 0 && !lockedWinnerRecord && deletedCodesSet.size === 0 && !lastResetTs;
+        if (stillEmpty) {
+            const defCode = 'GFN-FB53-LM7A';
+            const codeObj = { id: defCode, code: defCode, used: false, createdAt: new Date().toISOString() };
+            liveTicketCodes.push(codeObj);
+            saveLocal();
+            publishOp({ type: 'create-code', codeObj: codeObj });
+        }
+    }
+    if (isF1Authorized) renderF1Dashboard();
+    if (isF9Authorized) renderF9Dashboard();
+}
+
+setInterval(() => {
+    fetchCacheAndReplay();
+    if (publishQueue.length > 0 && !isPublishing) processPublishQueue();
+}, 4500);
+
+window.addEventListener('DOMContentLoaded', () => {
+    initSyncEngine();
+    const curtain = document.getElementById('opening-curtain');
+    setTimeout(() => {
+        if (curtain) curtain.classList.add('fade-out');
+        document.querySelectorAll('#view-home .reveal-item').forEach(el => el.classList.add('is-visible'));
+    }, 1450);
+});
+
+function enterSite() { navigateTo('redeem'); }
+
+function navigateTo(viewName) {
+    if (viewName === currentView) return;
+    const oldView = document.getElementById(`view-${currentView}`);
+    const newView = document.getElementById(`view-${viewName}`);
+    const navbar = document.getElementById('main-navbar');
+    const footer = document.getElementById('main-footer');
+    const heroGlow = document.getElementById('hero-glow');
+    if (!newView) return;
+    if (oldView) oldView.classList.remove('visible');
+    setTimeout(() => {
+        if (oldView) oldView.classList.remove('active');
+        newView.classList.add('active');
+        void newView.offsetWidth;
+        newView.classList.add('visible');
+        currentView = viewName;
+        if (viewName === 'home') {
+            navbar.classList.add('opacity-0', '-translate-y-4', 'pointer-events-none');
+            navbar.classList.remove('opacity-100', 'translate-y-0', 'pointer-events-auto');
+            footer.classList.add('opacity-0', 'pointer-events-none');
+            footer.classList.remove('opacity-100', 'pointer-events-auto');
+            heroGlow.style.opacity = '1';
+        } else {
+            navbar.classList.remove('opacity-0', '-translate-y-4', 'pointer-events-none');
+            navbar.classList.add('opacity-100', 'translate-y-0', 'pointer-events-auto');
+            footer.classList.remove('opacity-0', 'pointer-events-none');
+            footer.classList.add('opacity-100', 'pointer-events-auto');
+            heroGlow.style.opacity = '0.45';
+            setTimeout(() => document.getElementById('ticket-code-input')?.focus(), 100);
+        }
+    }, 320);
 }
 window.enterSite = enterSite;
 window.navigateTo = navigateTo;
+
+// ==========================================
+// REDEMPTION FLOW (WITH HIGH-QUALITY SCREENSHOT)
+// ==========================================
 async function verifyRedemptionCode() {
-  const inputEl = document.getElementById('ticket-code-input');
-  const msgEl = document.getElementById('redeem-step1-msg');
-  const btn = document.getElementById('verify-code-btn');
-  const rawCode = inputEl.value.trim().toUpperCase().replace(/\s+/g, '');
-  if (!rawCode) { showRedeemMsg(msgEl, 'אנא הזן קוד כרטיס.', true); return; }
-  btn.disabled = true;
-  btn.textContent = 'מאמת...';
-  try {
-    await fetchCacheAndReplay();
-    if (deletedCodesSet.has(rawCode)) { showRedeemMsg(msgEl, 'קוד הכרטיס שהוזן אינו קיים במערכת.', true); return; }
-    const codeData = liveTicketCodes.find(c => String(c.code).trim().toUpperCase() === rawCode);
-    if (!codeData) { showRedeemMsg(msgEl, 'קוד הכרטיס שהוזן אינו קיים במערכת.', true); return; }
-    if (codeData.used) { showRedeemMsg(msgEl, 'קוד כרטיס זה כבר מומש בעבר.', true); return; }
-    verifiedTicketCode = codeData.code;
-    msgEl.classList.add('hidden');
-    document.getElementById('verified-code-badge').textContent = codeData.code;
-    document.getElementById('redeem-step-1').classList.add('hidden');
-    document.getElementById('redeem-step-2').classList.remove('hidden');
-  } catch (err) { showRedeemMsg(msgEl, 'אירעה שגיאה בבדיקת הקוד. נסה שוב.', true); }
-  finally { btn.disabled = false; btn.textContent = 'אימות קוד כרטיס'; }
-}
-function showRedeemMsg(el, text, isError) {
-  el.textContent = text;
-  el.className = `text-center text-xs py-1 ${isError ? 'text-red-400' : 'text-emerald-400'}`;
-  el.classList.remove('hidden');
-}
-function handleScreenshotSelect(event) {
-  const file = event.target.files[0];
-  const labelEl = document.getElementById('file-upload-label');
-  const subEl = document.getElementById('file-upload-sub');
-  if (!file) { selectedScreenshotDataUrl = null; return; }
-  labelEl.textContent = `נבחר קובץ: ${file.name}`;
-  subEl.textContent = 'מעבד את צילום המסך בצורה מאובטחת...';
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    const img = new Image();
-    img.onload = function() {
-      const canvas = document.createElement('canvas');
-      const maxDim = 320;
-      let w = img.width;
-      let h = img.height;
-      if (w > maxDim || h > maxDim) {
-        if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
-        else { w = Math.round((w * maxDim) / h); h = maxDim; }
-      }
-      canvas.width = w;
-      canvas.height = h;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(img, 0, 0, w, h);
-      selectedScreenshotDataUrl = canvas.toDataURL('image/jpeg', 0.42);
-      subEl.textContent = 'צילום המסך מוכן לשליחה מאובטחת ✓';
-    };
-    img.src = e.target.result;
-  };
-  reader.readAsDataURL(file);
-}
-async function submitRedemptionForm(e) {
-  e.preventDefault();
-  const msgEl = document.getElementById('redeem-step2-msg');
-  const submitBtn = document.getElementById('submit-redeem-btn');
-  const firstName = document.getElementById('redeem-fname').value.trim();
-  const lastName = document.getElementById('redeem-lname').value.trim();
-  const icPhone = document.getElementById('redeem-ic-phone').value.trim();
-  if (!verifiedTicketCode || !firstName || !lastName || !icPhone || !selectedScreenshotDataUrl) {
-    msgEl.textContent = 'אנא מלא את כל הפרטים וצרף צילום מסך לאימות.';
-    msgEl.classList.remove('hidden');
-    return;
-  }
-  submitBtn.disabled = true;
-  submitBtn.textContent = 'מעבד מימוש...';
-  msgEl.classList.add('hidden');
-  try {
-    await fetchCacheAndReplay();
-    const targetCode = liveTicketCodes.find(c => c.code === verifiedTicketCode);
-    if (!targetCode || targetCode.used || deletedCodesSet.has(verifiedTicketCode)) {
-      msgEl.textContent = 'קוד זה כבר אינו זמין למימוש.';
-      msgEl.classList.remove('hidden');
-      submitBtn.disabled = false;
-      submitBtn.textContent = 'השלמת מימוש כרטיס';
-      return;
+    const inputEl = document.getElementById('ticket-code-input');
+    const msgEl = document.getElementById('redeem-step1-msg');
+    const btn = document.getElementById('verify-code-btn');
+    const rawCode = inputEl.value.trim().toUpperCase().replace(/\s+/g, '');
+    if (!rawCode) {
+        showRedeemMsg(msgEl, 'אנא הזן קוד כרטיס.', true);
+        return;
     }
-    const cleanPhone = icPhone.replace(/\D/g, '') || icPhone;
-    const participantId = `JP-${cleanPhone}`;
-    const nowIso = new Date().toISOString();
-    const recId = `REC-${Date.now()}-${Math.random().toString(36).slice(2,7)}`;
-    targetCode.used = true;
-    targetCode.redeemedBy = `${firstName} ${lastName}`;
-    targetCode.redeemedAt = nowIso;
-    const fullRec = {id: recId, ticketCode: verifiedTicketCode, firstName: firstName, lastName: lastName, icPhone: icPhone, participantId: participantId, hasScreenshot: true, screenshotData: selectedScreenshotDataUrl, createdAt: nowIso};
-    liveRedemptions.push(fullRec);
-    saveLocal();
-    const meta = {id: recId, ticketCode: verifiedTicketCode, firstName: firstName, lastName: lastName, icPhone: icPhone, participantId: participantId, hasScreenshot:true, createdAt: nowIso};
-    publishOp({type:'redeem', redemption:meta, codeStr:verifiedTicketCode, redeemedBy:`${firstName} ${lastName}`, redeemedAt:nowIso});
-    publishScreenshotChunks(recId, selectedScreenshotDataUrl);
-    document.getElementById('redeem-step-2').classList.add('hidden');
-    document.getElementById('redeem-step-3').classList.remove('hidden');
-  } catch (err) {
-    msgEl.textContent = 'שגיאה בשמירת הרשומה. נסה שוב.';
-    msgEl.classList.remove('hidden');
-  } finally { submitBtn.disabled = false; submitBtn.textContent = 'השלמת מימוש כרטיס'; }
+    btn.disabled = true;
+    btn.textContent = 'מאמת...';
+    try {
+        await fetchCacheAndReplay();
+        if (deletedCodesSet.has(rawCode)) {
+            showRedeemMsg(msgEl, 'קוד הכרטיס שהוזן אינו קיים במערכת.', true);
+            return;
+        }
+        const codeData = liveTicketCodes.find(c => String(c.code).trim().toUpperCase() === rawCode);
+        if (!codeData) {
+            showRedeemMsg(msgEl, 'קוד הכרטיס שהוזן אינו קיים במערכת.', true);
+            return;
+        }
+        if (codeData.used) {
+            showRedeemMsg(msgEl, 'קוד כרטיס זה כבר מומש בעבר.', true);
+            return;
+        }
+        verifiedTicketCode = codeData.code;
+        msgEl.classList.add('hidden');
+        document.getElementById('verified-code-badge').textContent = codeData.code;
+        document.getElementById('redeem-step-1').classList.add('hidden');
+        document.getElementById('redeem-step-2').classList.remove('hidden');
+    } catch (err) {
+        showRedeemMsg(msgEl, 'אירעה שגיאה בבדיקת הקוד. נסה שוב.', true);
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'אימות קוד כרטיס';
+    }
 }
+
+function showRedeemMsg(el, text, isError) {
+    el.textContent = text;
+    el.className = `text-center text-xs py-1 ${isError ? 'text-red-400' : 'text-emerald-400'}`;
+    el.classList.remove('hidden');
+}
+
+function renderScaledDataUrl(img, maxDim, quality) {
+    const canvas = document.createElement('canvas');
+    let w = img.naturalWidth || img.width;
+    let h = img.naturalHeight || img.height;
+    if (w > maxDim || h > maxDim) {
+        if (w > h) {
+            h = Math.round((h * maxDim) / w);
+            w = maxDim;
+        } else {
+            w = Math.round((w * maxDim) / h);
+            h = maxDim;
+        }
+    }
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, 0, 0, w, h);
+    return canvas.toDataURL('image/jpeg', quality);
+}
+
+function handleScreenshotSelect(event) {
+    const file = event.target.files[0];
+    const labelEl = document.getElementById('file-upload-label');
+    const subEl = document.getElementById('file-upload-sub');
+    if (!file) {
+        selectedScreenshotHQDataUrl = null;
+        selectedScreenshotSyncDataUrl = null;
+        return;
+    }
+    labelEl.textContent = `נבחר קובץ: ${file.name}`;
+    subEl.textContent = 'מעבד את צילום המסך באיכות מקסימלית...';
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+            // High-Resolution Full HD version (up to 1920px @ 0.92 quality)
+            selectedScreenshotHQDataUrl = renderScaledDataUrl(img, 1920, 0.92);
+            // High-Clarity Sync version for instant cross-device transfer (up to 1360px @ 0.80 quality)
+            selectedScreenshotSyncDataUrl = renderScaledDataUrl(img, 1360, 0.80);
+            subEl.textContent = 'צילום המסך מוכן באיכות גבוהה ✓';
+        };
+        img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+}
+
+async function submitRedemptionForm(e) {
+    e.preventDefault();
+    const msgEl = document.getElementById('redeem-step2-msg');
+    const submitBtn = document.getElementById('submit-redeem-btn');
+    const firstName = document.getElementById('redeem-fname').value.trim();
+    const lastName = document.getElementById('redeem-lname').value.trim();
+    const icPhone = document.getElementById('redeem-ic-phone').value.trim();
+    if (!verifiedTicketCode || !firstName || !lastName || !icPhone || !selectedScreenshotHQDataUrl) {
+        msgEl.textContent = 'אנא מלא את כל הפרטים וצרף צילום מסך לאימות.';
+        msgEl.classList.remove('hidden');
+        return;
+    }
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'מעבד מימוש...';
+    msgEl.classList.add('hidden');
+    try {
+        await fetchCacheAndReplay();
+        const targetCode = liveTicketCodes.find(c => c.code === verifiedTicketCode);
+        if (!targetCode || targetCode.used || deletedCodesSet.has(verifiedTicketCode)) {
+            msgEl.textContent = 'קוד זה כבר אינו זמין למימוש.';
+            msgEl.classList.remove('hidden');
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'השלמת מימוש כרטיס';
+            return;
+        }
+        const cleanPhone = icPhone.replace(/\D/g, '') || icPhone;
+        const participantId = `JP-${cleanPhone}`;
+        const nowIso = new Date().toISOString();
+        const recId = `REC-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+
+        targetCode.used = true;
+        targetCode.redeemedBy = `${firstName} ${lastName}`;
+        targetCode.redeemedAt = nowIso;
+
+        await saveHQImageToIDB(recId, selectedScreenshotHQDataUrl);
+
+        const fullRec = {
+            id: recId,
+            ticketCode: verifiedTicketCode,
+            firstName: firstName,
+            lastName: lastName,
+            icPhone: icPhone,
+            participantId: participantId,
+            hasScreenshot: true,
+            screenshotData: selectedScreenshotHQDataUrl,
+            createdAt: nowIso
+        };
+        liveRedemptions.push(fullRec);
+        saveLocal();
+
+        const meta = {
+            id: recId,
+            ticketCode: verifiedTicketCode,
+            firstName: firstName,
+            lastName: lastName,
+            icPhone: icPhone,
+            participantId: participantId,
+            hasScreenshot: true,
+            createdAt: nowIso
+        };
+        publishOp({
+            type: 'redeem',
+            redemption: meta,
+            codeStr: verifiedTicketCode,
+            redeemedBy: `${firstName} ${lastName}`,
+            redeemedAt: nowIso
+        });
+        publishScreenshotChunks(recId, selectedScreenshotSyncDataUrl || selectedScreenshotHQDataUrl);
+
+        document.getElementById('redeem-step-2').classList.add('hidden');
+        document.getElementById('redeem-step-3').classList.remove('hidden');
+    } catch (err) {
+        msgEl.textContent = 'שגיאה בשמירת הרשומה. נסה שוב.';
+        msgEl.classList.remove('hidden');
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'השלמת מימוש כרטיס';
+    }
+}
+
 function resetRedeemFlow() {
-  verifiedTicketCode = null;
-  selectedScreenshotDataUrl = null;
-  document.getElementById('ticket-code-input').value = '';
-  document.getElementById('redeem-step-2').reset();
-  document.getElementById('file-upload-label').textContent = 'לחץ לבחירת קובץ צילום מסך (PNG / JPG)';
-  document.getElementById('file-upload-sub').textContent = 'הקובץ נשמר בצורה מאובטחת לצוות הניהול בלבד';
-  document.getElementById('redeem-step1-msg').classList.add('hidden');
-  document.getElementById('redeem-step2-msg').classList.add('hidden');
-  document.getElementById('redeem-step-2').classList.add('hidden');
-  document.getElementById('redeem-step-3').classList.add('hidden');
-  document.getElementById('redeem-step-1').classList.remove('hidden');
+    verifiedTicketCode = null;
+    selectedScreenshotHQDataUrl = null;
+    selectedScreenshotSyncDataUrl = null;
+    document.getElementById('ticket-code-input').value = '';
+    document.getElementById('redeem-step-2').reset();
+    document.getElementById('file-upload-label').textContent = 'לחץ לבחירת קובץ צילום מסך (PNG / JPG)';
+    document.getElementById('file-upload-sub').textContent = 'הקובץ נשמר באיכות גבוהה לצוות הניהול בלבד';
+    document.getElementById('redeem-step1-msg').classList.add('hidden');
+    document.getElementById('redeem-step2-msg').classList.add('hidden');
+    document.getElementById('redeem-step-2').classList.add('hidden');
+    document.getElementById('redeem-step-3').classList.add('hidden');
+    document.getElementById('redeem-step-1').classList.remove('hidden');
 }
+
 window.verifyRedemptionCode = verifyRedemptionCode;
 window.handleScreenshotSelect = handleScreenshotSelect;
 window.submitRedemptionForm = submitRedemptionForm;
 window.resetRedeemFlow = resetRedeemFlow;
+
+// ==========================================
+// KEYBOARD & MODALS (F1 / F9)
+// ==========================================
 function handleGlobalKeydown(e) {
-  const isF1 = e.key === 'F1' || e.code === 'F1' || e.keyCode === 112;
-  const isF9 = e.key === 'F9' || e.code === 'F9' || e.keyCode === 120;
-  const isEsc = e.key === 'Escape' || e.code === 'Escape' || e.keyCode === 27;
-  if (isF1) { e.preventDefault(); e.stopPropagation(); openAdminModal('f1'); }
-  else if (isF9) { e.preventDefault(); e.stopPropagation(); openAdminModal('f9'); }
-  else if (isEsc) { closeModal('modal-f1'); closeModal('modal-f9'); closeModal('modal-screenshot'); }
+    const isF1 = e.key === 'F1' || e.code === 'F1' || e.keyCode === 112;
+    const isF9 = e.key === 'F9' || e.code === 'F9' || e.keyCode === 120;
+    const isEsc = e.key === 'Escape' || e.code === 'Escape' || e.keyCode === 27;
+    if (isF1) {
+        e.preventDefault();
+        e.stopPropagation();
+        openAdminModal('f1');
+    } else if (isF9) {
+        e.preventDefault();
+        e.stopPropagation();
+        openAdminModal('f9');
+    } else if (isEsc) {
+        closeModal('modal-screenshot');
+        closeModal('modal-f1');
+        closeModal('modal-f9');
+    }
 }
 window.addEventListener('keydown', handleGlobalKeydown, true);
 document.addEventListener('keydown', handleGlobalKeydown, true);
+
 function openAdminModal(type) {
-  const modalId = type === 'f1' ? 'modal-f1' : 'modal-f9';
-  const modal = document.getElementById(modalId);
-  if (!modal) return;
-  modal.style.zIndex = '9999';
-  if (type === 'f1') {
-    isF1Authorized = false;
-    document.getElementById('f1-pass-input').value = '';
-    document.getElementById('f1-auth-error').classList.add('hidden');
-    document.getElementById('f1-dashboard').classList.add('hidden');
-    document.getElementById('f1-auth-form').classList.remove('hidden');
-  } else if (type === 'f9') {
-    isF9Authorized = false;
-    document.getElementById('f9-pass-input').value = '';
-    document.getElementById('f9-auth-error').classList.add('hidden');
-    document.getElementById('f9-dashboard').classList.add('hidden');
-    document.getElementById('f9-auth-form').classList.remove('hidden');
-  }
-  modal.classList.remove('hidden');
-  modal.classList.add('flex');
-  const cardEl = modal.querySelector('.lux-card');
-  if (cardEl) { cardEl.classList.remove('modal-animate-in'); void cardEl.offsetWidth; cardEl.classList.add('modal-animate-in'); }
-  setTimeout(() => { document.getElementById(`${type}-pass-input`)?.focus(); }, 80);
-}
-function closeModal(modalId) {
-  const modal = document.getElementById(modalId);
-  if (!modal) return;
-  modal.classList.add('hidden');
-  modal.classList.remove('flex');
-  if (modalId === 'modal-f1') isF1Authorized = false;
-  else if (modalId === 'modal-f9') isF9Authorized = false;
-}
-async function authenticatePanel(e, type) {
-  e.preventDefault();
-  const inputEl = document.getElementById(`${type}-pass-input`);
-  const errorEl = document.getElementById(`${type}-auth-error`);
-  const entered = inputEl.value.trim();
-  if (!entered) return;
-  const expectedCode = type === 'f1' ? F1_ACCESS_CODE : F9_ACCESS_CODE;
-  if (entered === expectedCode) {
-    errorEl.classList.add('hidden');
-    inputEl.value = '';
-    document.getElementById(`${type}-auth-form`).classList.add('hidden');
-    document.getElementById(`${type}-dashboard`).classList.remove('hidden');
-    await fetchCacheAndReplay();
-    if (type === 'f1') { isF1Authorized = true; renderF1Dashboard(); }
-    else { isF9Authorized = true; renderF9Dashboard(); }
-  } else {
-    errorEl.textContent = 'קוד גישה שגוי. הגישה נדחתה.';
-    errorEl.classList.remove('hidden');
-  }
-}
-function generateRandomTicketCode() {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  const randomSegment = (len) => {
-    let out = '';
-    const bytes = new Uint8Array(len);
-    crypto.getRandomValues(bytes);
-    for (let i = 0; i < len; i++) out += chars[bytes[i] % chars.length];
-    return out;
-  };
-  return `GFN-${randomSegment(4)}-${randomSegment(4)}`;
-}
-async function createTicketCode(event) {
-  if (event) event.preventDefault();
-  if (!isF1Authorized) return;
-  const previewEl = document.getElementById('f1-generated-code-preview');
-  const msgEl = document.getElementById('f1-action-msg');
-  await fetchCacheAndReplay();
-  let newCode = generateRandomTicketCode();
-  while (liveTicketCodes.some(c => c.code === newCode) || deletedCodesSet.has(newCode)) newCode = generateRandomTicketCode();
-  const codeObj = {id: newCode, code: newCode, used: false, createdAt: new Date().toISOString()};
-  liveTicketCodes.push(codeObj);
-  saveLocal();
-  publishOp({type:'create-code', codeObj:codeObj});
-  renderF1Dashboard();
-  if (previewEl) { previewEl.textContent = newCode; previewEl.classList.add('text-red-400', 'border-red-500/40'); }
-  msgEl.textContent = `נוצר קוד חדש: ${newCode}`;
-  msgEl.classList.remove('hidden');
-  setTimeout(() => msgEl.classList.add('hidden'), 3500);
-}
-function deleteUnusedCode(codeStr) {
-  if (!isF1Authorized) return;
-  const clean = String(codeStr||'').trim().toUpperCase();
-  liveTicketCodes = liveTicketCodes.filter(c => c.code !== clean);
-  deletedCodesSet.add(clean);
-  saveLocal();
-  publishOp({type:'delete-code', codeStr:clean});
-  renderF1Dashboard();
-}
-function renderF1Dashboard() {
-  const codesListEl = document.getElementById('f1-codes-list');
-  const codesCountEl = document.getElementById('f1-codes-count');
-  const redListEl = document.getElementById('f1-redemptions-list');
-  const redCountEl = document.getElementById('f1-redemptions-count');
-  if (!codesListEl) return;
-  codesCountEl.textContent = liveTicketCodes.length;
-  codesListEl.innerHTML = liveTicketCodes.map(c => `
-    <div class="px-3.5 py-2 rounded-xl border ${c.used ? 'border-white/5 bg-white/[0.01] text-stone-500' : 'border-red-800/30 bg-red-950/15 text-stone-200'} flex items-center justify-between gap-2 text-xs">
-      <div class="min-w-0 text-right">
-        <span class="font-brand tracking-wider truncate block">${escHtml(c.code)}</span>
-        ${c.used && c.redeemedBy ? `<span class="block text-[10px] text-stone-500 truncate mt-0.5">מומש ע"י ${escHtml(c.redeemedBy)}</span>` : ''}
-      </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <span class="text-[10px] ${c.used ? 'text-stone-600' : 'text-emerald-400'}">${c.used ? 'מומש' : 'זמין'}</span>
-        ${!c.used ? `<button type="button" onclick="deleteUnusedCode('${escHtml(c.code)}')" title="מחק קוד" class="text-stone-500 hover:text-red-400 transition-colors text-xs leading-none">×</button>` : ''}
-      </div>
-    </div>
-  `).join('');
-  redCountEl.textContent = liveRedemptions.length;
-  if (liveRedemptions.length === 0) {
-    redListEl.innerHTML = `<p class="text-xs text-stone-500 text-center py-4">עדיין לא בוצעו מימושים במערכת.</p>`;
-  } else {
-    redListEl.innerHTML = liveRedemptions.map(r => `
-      <div class="p-3.5 rounded-2xl bg-white/[0.02] border border-white/[0.06] flex flex-wrap items-center justify-between gap-3 text-xs">
-        <div>
-          <span class="text-white font-normal">${escHtml(r.firstName)} ${escHtml(r.lastName)}</span>
-          <span class="text-stone-500 mx-2">•</span>
-          <span class="font-brand text-red-400">${escHtml(r.ticketCode)}</span>
-          <span class="block text-[11px] text-stone-500 mt-0.5">IC: ${escHtml(r.icPhone)} | מזהה: ${escHtml(r.participantId)}</span>
-        </div>
-        <button type="button" onclick="inspectProofScreenshot('${escHtml(r.id)}', '${escHtml(r.firstName)} ${escHtml(r.lastName)}')" class="px-3.5 py-1.5 rounded-full bg-white/[0.05] hover:bg-red-900/40 text-stone-300 hover:text-white border border-white/10 transition-all text-[11px]">
-          צפה בצילום אימות
-        </button>
-      </div>
-    `).join('');
-  }
-}
-function inspectProofScreenshot(redemptionId, participantName) {
-  if (!isF1Authorized) return;
-  const r = liveRedemptions.find(x => x.id === redemptionId);
-  if (r && r.screenshotData) {
-    document.getElementById('preview-img-title').textContent = `אימות עבור: ${participantName}`;
-    document.getElementById('preview-img-el').src = r.screenshotData;
-    const modal = document.getElementById('modal-screenshot');
+    const modalId = type === 'f1' ? 'modal-f1' : 'modal-f9';
+    const modal = document.getElementById(modalId);
+    if (!modal) return;
+    modal.style.zIndex = '9999';
+    if (type === 'f1') {
+        isF1Authorized = false;
+        document.getElementById('f1-pass-input').value = '';
+        document.getElementById('f1-auth-error').classList.add('hidden');
+        document.getElementById('f1-dashboard').classList.add('hidden');
+        document.getElementById('f1-auth-form').classList.remove('hidden');
+    } else if (type === 'f9') {
+        isF9Authorized = false;
+        document.getElementById('f9-pass-input').value = '';
+        document.getElementById('f9-auth-error').classList.add('hidden');
+        document.getElementById('f9-dashboard').classList.add('hidden');
+        document.getElementById('f9-auth-form').classList.remove('hidden');
+    }
     modal.classList.remove('hidden');
     modal.classList.add('flex');
-  }
+    const cardEl = modal.querySelector('.lux-card');
+    if (cardEl) {
+        cardEl.classList.remove('modal-animate-in');
+        void cardEl.offsetWidth;
+        cardEl.classList.add('modal-animate-in');
+    }
+    setTimeout(() => { document.getElementById(`${type}-pass-input`)?.focus(); }, 80);
 }
+
+function closeModal(modalId) {
+    const modal = document.getElementById(modalId);
+    if (!modal) return;
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+    if (modalId === 'modal-f1') isF1Authorized = false;
+    else if (modalId === 'modal-f9') isF9Authorized = false;
+}
+
+async function authenticatePanel(e, type) {
+    e.preventDefault();
+    const inputEl = document.getElementById(`${type}-pass-input`);
+    const errorEl = document.getElementById(`${type}-auth-error`);
+    const entered = inputEl.value.trim();
+    if (!entered) return;
+    const expectedCode = type === 'f1' ? F1_ACCESS_CODE : F9_ACCESS_CODE;
+    if (entered === expectedCode) {
+        errorEl.classList.add('hidden');
+        inputEl.value = '';
+        document.getElementById(`${type}-auth-form`).classList.add('hidden');
+        document.getElementById(`${type}-dashboard`).classList.remove('hidden');
+        await fetchCacheAndReplay();
+        await hydrateImagesFromIDB();
+        if (type === 'f1') {
+            isF1Authorized = true;
+            renderF1Dashboard();
+        } else {
+            isF9Authorized = true;
+            renderF9Dashboard();
+        }
+    } else {
+        errorEl.textContent = 'קוד גישה שגוי. הגישה נדחתה.';
+        errorEl.classList.remove('hidden');
+    }
+}
+
+// ==========================================
+// F1 DASHBOARD: CREATE CODES ONLY
+// ==========================================
+function generateRandomTicketCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const randomSegment = (len) => {
+        let out = '';
+        const bytes = new Uint8Array(len);
+        crypto.getRandomValues(bytes);
+        for (let i = 0; i < len; i++) out += chars[bytes[i] % chars.length];
+        return out;
+    };
+    return `GFN-${randomSegment(4)}-${randomSegment(4)}`;
+}
+
+async function createTicketCode(event) {
+    if (event) event.preventDefault();
+    if (!isF1Authorized) return;
+    const previewEl = document.getElementById('f1-generated-code-preview');
+    const msgEl = document.getElementById('f1-action-msg');
+    await fetchCacheAndReplay();
+    let newCode = generateRandomTicketCode();
+    while (liveTicketCodes.some(c => c.code === newCode) || deletedCodesSet.has(newCode)) {
+        newCode = generateRandomTicketCode();
+    }
+    const codeObj = { id: newCode, code: newCode, used: false, createdAt: new Date().toISOString() };
+    liveTicketCodes.push(codeObj);
+    saveLocal();
+    publishOp({ type: 'create-code', codeObj: codeObj });
+    renderF1Dashboard();
+    if (previewEl) {
+        previewEl.textContent = newCode;
+        previewEl.classList.add('text-red-400', 'border-red-500/40');
+    }
+    msgEl.textContent = `נוצר קוד חדש: ${newCode}`;
+    msgEl.classList.remove('hidden');
+    setTimeout(() => msgEl.classList.add('hidden'), 3500);
+}
+
+function renderF1Dashboard() {
+    const codesListEl = document.getElementById('f1-codes-list');
+    const codesCountEl = document.getElementById('f1-codes-count');
+    if (!codesListEl) return;
+    codesCountEl.textContent = liveTicketCodes.length;
+    if (liveTicketCodes.length === 0) {
+        codesListEl.innerHTML = `<p class="col-span-full text-xs text-stone-500 text-center py-4">אין קודים במערכת עדיין.</p>`;
+        return;
+    }
+    codesListEl.innerHTML = liveTicketCodes.map(c => `
+        <div class="px-3.5 py-2.5 rounded-xl border ${c.used ? 'border-white/5 bg-white/[0.01] text-stone-500' : 'border-red-800/30 bg-red-950/15 text-stone-200'} flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0 text-right">
+                <span class="font-brand tracking-wider truncate block">${escHtml(c.code)}</span>
+                ${c.used && c.redeemedBy ? `<span class="block text-[10px] text-stone-500 truncate mt-0.5">מומש ע"י ${escHtml(c.redeemedBy)}</span>` : ''}
+            </div>
+            <span class="text-[10px] shrink-0 ${c.used ? 'text-stone-600' : 'text-emerald-400'}">${c.used ? 'מומש' : 'זמין'}</span>
+        </div>
+    `).join('');
+}
+
+// ==========================================
+// F9 DASHBOARD: WINNER, SPECIFIC DELETIONS & FULL RESET
+// ==========================================
+function deleteCodeF9(codeStr) {
+    if (!isF9Authorized) return;
+    const clean = String(codeStr || '').trim().toUpperCase();
+    if (!clean) return;
+    liveTicketCodes = liveTicketCodes.filter(c => c.code !== clean);
+    deletedCodesSet.add(clean);
+    const removedReds = liveRedemptions.filter(r => r.ticketCode === clean);
+    for (const rem of removedReds) deletedRedemptionsSet.add(rem.id);
+    liveRedemptions = liveRedemptions.filter(r => r.ticketCode !== clean);
+    if (lockedWinnerRecord && lockedWinnerRecord.selectedTicketCode === clean) {
+        lockedWinnerRecord = null;
+    }
+    saveLocal();
+    publishOp({ type: 'delete-code', codeStr: clean });
+    renderF9Dashboard();
+    if (isF1Authorized) renderF1Dashboard();
+}
+
+function deleteRedemptionF9(redemptionId, codeStr) {
+    if (!isF9Authorized) return;
+    const cleanCode = String(codeStr || '').trim().toUpperCase();
+    if (redemptionId) deletedRedemptionsSet.add(redemptionId);
+    if (cleanCode) {
+        deletedCodesSet.add(cleanCode);
+        liveTicketCodes = liveTicketCodes.filter(c => c.code !== cleanCode);
+    }
+    liveRedemptions = liveRedemptions.filter(r => r.id !== redemptionId && (!cleanCode || r.ticketCode !== cleanCode));
+    if (lockedWinnerRecord && (lockedWinnerRecord.recordId === redemptionId || (cleanCode && lockedWinnerRecord.selectedTicketCode === cleanCode))) {
+        lockedWinnerRecord = null;
+    }
+    saveLocal();
+    publishOp({ type: 'delete-redemption', redemptionId: redemptionId, codeStr: cleanCode });
+    renderF9Dashboard();
+    if (isF1Authorized) renderF1Dashboard();
+}
+
+function deleteParticipantF9(participantId) {
+    if (!isF9Authorized || !participantId) return;
+    const toRemove = liveRedemptions.filter(r => r.participantId === participantId);
+    for (const r of toRemove) {
+        deletedRedemptionsSet.add(r.id);
+        if (r.ticketCode) {
+            deletedCodesSet.add(r.ticketCode);
+            liveTicketCodes = liveTicketCodes.filter(c => c.code !== r.ticketCode);
+        }
+    }
+    liveRedemptions = liveRedemptions.filter(r => r.participantId !== participantId);
+    if (lockedWinnerRecord && lockedWinnerRecord.participantId === participantId) {
+        lockedWinnerRecord = null;
+    }
+    saveLocal();
+    publishOp({ type: 'delete-participant', participantId: participantId });
+    renderF9Dashboard();
+    if (isF1Authorized) renderF1Dashboard();
+}
+
 function resetLocalData() {
-  if (!isF1Authorized) return;
-  const confirmed = window.confirm('איפוס נתונים ימחק את כל הקודים, המימושים והזוכים.\nהאם אתה בטוח?');
-  if (!confirmed) return;
-  liveTicketCodes = [];
-  liveRedemptions = [];
-  lockedWinnerRecord = null;
-  deletedCodesSet = new Set();
-  chunkBuffers.clear();
-  pendingScreenshots.clear();
-  saveLocal();
-  publishOp({type:'reset-all'});
-  renderF1Dashboard();
-  if (isF9Authorized) renderF9Dashboard();
+    if (!isF9Authorized) return;
+    const confirmed = window.confirm('איפוס כל הנתונים ימחק לצמיתות את כל הקודים, המשתתפים, המימושים והזוכים מכל המכשירים.\nהאם אתה בטוח?');
+    if (!confirmed) return;
+    const nowTs = Date.now();
+    lastResetTs = nowTs;
+    liveTicketCodes = [];
+    liveRedemptions = [];
+    lockedWinnerRecord = null;
+    deletedCodesSet = new Set();
+    deletedRedemptionsSet = new Set();
+    chunkBuffers.clear();
+    pendingScreenshots.clear();
+    clearAllHQImagesFromIDB();
+    saveLocal();
+    publishOp({ type: 'reset-all', resetTs: nowTs, ts: nowTs });
+    renderF9Dashboard();
+    if (isF1Authorized) renderF1Dashboard();
 }
+
+async function openHighResScreenshotModal(src, title) {
+    if (!src) return;
+    document.getElementById('preview-img-title').textContent = title || 'צילום מסך לאימות';
+    const imgEl = document.getElementById('preview-img-el');
+    imgEl.src = src;
+    resetScreenshotZoom();
+    const modal = document.getElementById('modal-screenshot');
+    modal.style.zIndex = '10000';
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+}
+
+async function inspectProofScreenshot(redemptionId, participantName) {
+    if (!isF9Authorized && !isF1Authorized) return;
+    const r = liveRedemptions.find(x => x.id === redemptionId);
+    let shot = (r && r.screenshotData) ? r.screenshotData : null;
+    const hq = await loadHQImageFromIDB(redemptionId);
+    if (hq && (!shot || hq.length > shot.length)) shot = hq;
+    if (shot) {
+        openHighResScreenshotModal(shot, `צילום אימות • ${participantName} (${r ? r.ticketCode : ''})`);
+    }
+}
+
+async function inspectWinnerScreenshot() {
+    if (!isF9Authorized || !lockedWinnerRecord) return;
+    let shot = lockedWinnerRecord.screenshotData || null;
+    if (lockedWinnerRecord.recordId) {
+        const hq = await loadHQImageFromIDB(lockedWinnerRecord.recordId);
+        if (hq && (!shot || hq.length > shot.length)) shot = hq;
+    }
+    if (shot) {
+        openHighResScreenshotModal(shot, `צילום זוכה • ${lockedWinnerRecord.firstName} ${lockedWinnerRecord.lastName} (${lockedWinnerRecord.selectedTicketCode})`);
+    }
+}
+
 function getAggregatedParticipants() {
-  const map = new Map();
-  for (const rec of liveRedemptions) {
-    const key = rec.participantId || `${rec.firstName}_${rec.lastName}`;
-    if (!map.has(key)) {
-      map.set(key, {participantId: key, firstName: rec.firstName, lastName: rec.lastName, icPhone: rec.icPhone, tickets: [], recordsCount: 0});
+    const map = new Map();
+    for (const rec of liveRedemptions) {
+        const key = rec.participantId || `${rec.firstName}_${rec.lastName}`;
+        if (!map.has(key)) {
+            map.set(key, {
+                participantId: key,
+                firstName: rec.firstName,
+                lastName: rec.lastName,
+                icPhone: rec.icPhone,
+                entries: [],
+                recordsCount: 0
+            });
+        }
+        const entry = map.get(key);
+        entry.entries.push({ id: rec.id, ticketCode: rec.ticketCode });
+        entry.recordsCount += 1;
     }
-    const entry = map.get(key);
-    entry.tickets.push(rec.ticketCode);
-    entry.recordsCount += 1;
-  }
-  return Array.from(map.values());
+    return Array.from(map.values());
 }
+
 function renderF9Dashboard() {
-  const participants = getAggregatedParticipants();
-  document.getElementById('f9-total-participants').textContent = participants.length;
-  document.getElementById('f9-total-entries').textContent = liveRedemptions.length;
-  const winnerBox = document.getElementById('f9-winner-result');
-  const drawAction = document.getElementById('f9-draw-action');
-  if (lockedWinnerRecord) {
-    document.getElementById('win-full-name').textContent = `${lockedWinnerRecord.firstName} ${lockedWinnerRecord.lastName}`;
-    document.getElementById('win-ticket-code').textContent = lockedWinnerRecord.selectedTicketCode;
-    document.getElementById('win-entry-count').textContent = `${lockedWinnerRecord.totalEntries} כניסות`;
-    document.getElementById('win-participant-id').textContent = lockedWinnerRecord.participantId;
-    document.getElementById('win-record-details').textContent = `רשומה שנבחרה: ${lockedWinnerRecord.recordId} • טלפון IC: ${lockedWinnerRecord.icPhone}`;
-    document.getElementById('win-timestamp').textContent = `מועד הבחירה: ${new Date(lockedWinnerRecord.selectedAt).toLocaleString('he-IL')}`;
-    const shotContainer = document.getElementById('win-screenshot-container');
-    const shotImg = document.getElementById('win-screenshot-img');
-    if (lockedWinnerRecord.screenshotData) { shotImg.src = lockedWinnerRecord.screenshotData; shotContainer.classList.remove('hidden'); }
-    else shotContainer.classList.add('hidden');
-    winnerBox.classList.remove('hidden');
-    drawAction.classList.add('hidden');
-  } else {
-    winnerBox.classList.add('hidden');
-    drawAction.classList.remove('hidden');
-  }
-  renderParticipantsTable();
-}
-function renderParticipantsTable() {
-  const tbody = document.getElementById('f9-participants-tbody');
-  const searchVal = (document.getElementById('f9-search-input')?.value || '').trim().toLowerCase();
-  const participants = getAggregatedParticipants();
-  const filtered = searchVal ? participants.filter(p => p.firstName.toLowerCase().includes(searchVal) || p.lastName.toLowerCase().includes(searchVal) || p.participantId.toLowerCase().includes(searchVal)) : participants;
-  if (filtered.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-stone-500 text-xs">${participants.length === 0 ? 'אין משתתפים רשומים במערכת עדיין.' : 'לא נמצאו משתתפים התואמים לחיפוש.'}</td></tr>`;
-    return;
-  }
-  tbody.innerHTML = filtered.map(p => `
-    <tr class="hover:bg-white/[0.02] transition-colors">
-      <td class="py-3.5 px-4 text-white font-normal">${escHtml(p.firstName)}</td>
-      <td class="py-3.5 px-4 text-stone-200">${escHtml(p.lastName)}</td>
-      <td class="py-3.5 px-4"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs bg-red-950/50 text-red-300 border border-red-800/30">${p.tickets.length} (${p.tickets.map(escHtml).join(', ')})</span></td>
-      <td class="py-3.5 px-4 font-mono text-xs text-stone-400">${escHtml(p.participantId)}</td>
-      <td class="py-3.5 px-4 text-stone-300">${p.recordsCount}</td>
-    </tr>
-  `).join('');
-}
-function startWinnerDraw() {
-  if (!isF9Authorized || lockedWinnerRecord || liveRedemptions.length === 0) return;
-  const btn = document.getElementById('pick-winner-btn');
-  const rollingBox = document.getElementById('f9-rolling-box');
-  const rollingName = document.getElementById('f9-rolling-name');
-  btn.disabled = true;
-  rollingBox.classList.remove('hidden');
-  let ticks = 0;
-  const maxTicks = 24;
-  const interval = setInterval(() => {
-    const randomPreview = liveRedemptions[Math.floor(Math.random() * liveRedemptions.length)];
-    rollingName.textContent = `${randomPreview.firstName} ${randomPreview.lastName} • ${randomPreview.ticketCode}`;
-    ticks++;
-    if (ticks >= maxTicks) {
-      clearInterval(interval);
-      const randomArray = new Uint32Array(1);
-      crypto.getRandomValues(randomArray);
-      const chosenIndex = randomArray[0] % liveRedemptions.length;
-      const chosenRecord = liveRedemptions[chosenIndex];
-      const participantRecords = liveRedemptions.filter(r => r.participantId === chosenRecord.participantId);
-      lockedWinnerRecord = {firstName: chosenRecord.firstName, lastName: chosenRecord.lastName, icPhone: chosenRecord.icPhone, participantId: chosenRecord.participantId, selectedTicketCode: chosenRecord.ticketCode, recordId: chosenRecord.id, totalEntries: participantRecords.length, screenshotData: chosenRecord.screenshotData || null, selectedAt: new Date().toISOString(), locked: true};
-      saveLocal();
-      const winnerMeta = Object.assign({}, lockedWinnerRecord, {screenshotData:null});
-      publishOp({type:'set-winner', winner:winnerMeta});
-      rollingBox.classList.add('hidden');
-      btn.disabled = false;
-      renderF9Dashboard();
+    const participants = getAggregatedParticipants();
+    document.getElementById('f9-total-participants').textContent = participants.length;
+    document.getElementById('f9-total-entries').textContent = liveRedemptions.length;
+    const winnerBox = document.getElementById('f9-winner-result');
+    const drawAction = document.getElementById('f9-draw-action');
+
+    if (lockedWinnerRecord) {
+        document.getElementById('win-full-name').textContent = `${lockedWinnerRecord.firstName} ${lockedWinnerRecord.lastName}`;
+        document.getElementById('win-ticket-code').textContent = lockedWinnerRecord.selectedTicketCode;
+        document.getElementById('win-entry-count').textContent = `${lockedWinnerRecord.totalEntries} כניסות`;
+        document.getElementById('win-participant-id').textContent = lockedWinnerRecord.participantId;
+        document.getElementById('win-record-details').textContent = `רשומה שנבחרה: ${lockedWinnerRecord.recordId} • טלפון IC: ${lockedWinnerRecord.icPhone}`;
+        document.getElementById('win-timestamp').textContent = `מועד הבחירה: ${new Date(lockedWinnerRecord.selectedAt).toLocaleString('he-IL')}`;
+        const shotContainer = document.getElementById('win-screenshot-container');
+        const shotImg = document.getElementById('win-screenshot-img');
+        if (lockedWinnerRecord.screenshotData) {
+            shotImg.src = lockedWinnerRecord.screenshotData;
+            shotContainer.classList.remove('hidden');
+        } else {
+            shotContainer.classList.add('hidden');
+        }
+        winnerBox.classList.remove('hidden');
+        drawAction.classList.add('hidden');
+    } else {
+        winnerBox.classList.add('hidden');
+        drawAction.classList.remove('hidden');
     }
-  }, 85);
+
+    renderParticipantsTable();
+
+    // Render F9 Codes list with specific deletion buttons
+    const f9CodesCountEl = document.getElementById('f9-codes-count');
+    const f9CodesListEl = document.getElementById('f9-codes-list');
+    if (f9CodesCountEl && f9CodesListEl) {
+        f9CodesCountEl.textContent = liveTicketCodes.length;
+        if (liveTicketCodes.length === 0) {
+            f9CodesListEl.innerHTML = `<p class="col-span-full text-xs text-stone-500 text-center py-4">אין קודים במערכת.</p>`;
+        } else {
+            f9CodesListEl.innerHTML = liveTicketCodes.map(c => `
+                <div class="px-3.5 py-2 rounded-xl border ${c.used ? 'border-white/10 bg-white/[0.02] text-stone-300' : 'border-red-800/30 bg-red-950/15 text-stone-200'} flex items-center justify-between gap-2 text-xs">
+                    <div class="min-w-0 text-right">
+                        <span class="font-brand tracking-wider truncate block">${escHtml(c.code)}</span>
+                        ${c.used && c.redeemedBy ? `<span class="block text-[10px] text-stone-500 truncate mt-0.5">מומש ע"י ${escHtml(c.redeemedBy)}</span>` : ''}
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span class="text-[10px] ${c.used ? 'text-stone-400' : 'text-emerald-400'}">${c.used ? 'מומש' : 'זמין'}</span>
+                        <button type="button" onclick="deleteCodeF9('${escHtml(c.code)}')" title="מחק קוד זה" class="w-5 h-5 rounded-full bg-white/[0.05] hover:bg-red-600/30 text-stone-400 hover:text-red-300 flex items-center justify-center transition-colors text-xs leading-none cursor-pointer">×</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+    }
 }
+
+function renderParticipantsTable() {
+    const tbody = document.getElementById('f9-participants-tbody');
+    const searchVal = (document.getElementById('f9-search-input')?.value || '').trim().toLowerCase();
+    const participants = getAggregatedParticipants();
+    const filtered = searchVal
+        ? participants.filter(p =>
+            p.firstName.toLowerCase().includes(searchVal) ||
+            p.lastName.toLowerCase().includes(searchVal) ||
+            p.participantId.toLowerCase().includes(searchVal) ||
+            p.entries.some(e => e.ticketCode.toLowerCase().includes(searchVal))
+        )
+        : participants;
+
+    if (filtered.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="6" class="py-8 text-center text-stone-500 text-xs">
+                    ${participants.length === 0 ? 'אין משתתפים רשומים במערכת עדיין.' : 'לא נמצאו משתתפים התואמים לחיפוש.'}
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    tbody.innerHTML = filtered.map(p => `
+        <tr class="hover:bg-white/[0.02] transition-colors">
+            <td class="py-3.5 px-4 text-white font-normal">${escHtml(p.firstName)}</td>
+            <td class="py-3.5 px-4 text-stone-200">${escHtml(p.lastName)}</td>
+            <td class="py-3.5 px-4">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    ${p.entries.map(e => `
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-red-950/50 text-red-200 border border-red-800/30">
+                            <button type="button" onclick="inspectProofScreenshot('${escHtml(e.id)}', '${escHtml(p.firstName)} ${escHtml(p.lastName)}')" class="hover:text-white underline decoration-red-500/50 cursor-pointer" title="לחץ לצפייה בצילום המסך">
+                                ${escHtml(e.ticketCode)}
+                            </button>
+                            <button type="button" onclick="deleteRedemptionF9('${escHtml(e.id)}', '${escHtml(e.ticketCode)}')" class="text-red-400 hover:text-white ml-0.5 leading-none cursor-pointer" title="מחק כרטיס זה">
+                                ×
+                            </button>
+                        </span>
+                    `).join('')}
+                </div>
+            </td>
+            <td class="py-3.5 px-4 font-mono text-xs text-stone-400">${escHtml(p.participantId)}</td>
+            <td class="py-3.5 px-4 text-stone-300">${p.recordsCount}</td>
+            <td class="py-3.5 px-4 text-left">
+                <button type="button" onclick="deleteParticipantF9('${escHtml(p.participantId)}')" class="px-3 py-1 rounded-full text-[11px] bg-white/[0.04] hover:bg-red-900/40 text-stone-400 hover:text-red-200 border border-white/10 hover:border-red-700/40 transition-all cursor-pointer">
+                    מחק משתתף
+                </button>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function startWinnerDraw() {
+    if (!isF9Authorized || lockedWinnerRecord || liveRedemptions.length === 0) return;
+    const btn = document.getElementById('pick-winner-btn');
+    const rollingBox = document.getElementById('f9-rolling-box');
+    const rollingName = document.getElementById('f9-rolling-name');
+    btn.disabled = true;
+    rollingBox.classList.remove('hidden');
+    let ticks = 0;
+    const maxTicks = 24;
+    const interval = setInterval(async () => {
+        const randomPreview = liveRedemptions[Math.floor(Math.random() * liveRedemptions.length)];
+        rollingName.textContent = `${randomPreview.firstName} ${randomPreview.lastName} • ${randomPreview.ticketCode}`;
+        ticks++;
+        if (ticks >= maxTicks) {
+            clearInterval(interval);
+            const randomArray = new Uint32Array(1);
+            crypto.getRandomValues(randomArray);
+            const chosenIndex = randomArray[0] % liveRedemptions.length;
+            const chosenRecord = liveRedemptions[chosenIndex];
+            const participantRecords = liveRedemptions.filter(r => r.participantId === chosenRecord.participantId);
+            const hqShot = await loadHQImageFromIDB(chosenRecord.id);
+            lockedWinnerRecord = {
+                firstName: chosenRecord.firstName,
+                lastName: chosenRecord.lastName,
+                icPhone: chosenRecord.icPhone,
+                participantId: chosenRecord.participantId,
+                selectedTicketCode: chosenRecord.ticketCode,
+                recordId: chosenRecord.id,
+                totalEntries: participantRecords.length,
+                screenshotData: hqShot || chosenRecord.screenshotData || null,
+                selectedAt: new Date().toISOString(),
+                locked: true
+            };
+            saveLocal();
+            const winnerMeta = Object.assign({}, lockedWinnerRecord, { screenshotData: null });
+            publishOp({ type: 'set-winner', winner: winnerMeta });
+            rollingBox.classList.add('hidden');
+            btn.disabled = false;
+            renderF9Dashboard();
+        }
+    }, 85);
+}
+
 function unlockAndResetWinner() {
-  if (!isF9Authorized) return;
-  lockedWinnerRecord = null;
-  saveLocal();
-  publishOp({type:'clear-winner'});
-  renderF9Dashboard();
+    if (!isF9Authorized) return;
+    lockedWinnerRecord = null;
+    saveLocal();
+    publishOp({ type: 'clear-winner' });
+    renderF9Dashboard();
 }
+
 window.openAdminModal = openAdminModal;
 window.closeModal = closeModal;
 window.authenticatePanel = authenticatePanel;
 window.createTicketCode = createTicketCode;
-window.deleteUnusedCode = deleteUnusedCode;
+window.deleteCodeF9 = deleteCodeF9;
+window.deleteRedemptionF9 = deleteRedemptionF9;
+window.deleteParticipantF9 = deleteParticipantF9;
 window.inspectProofScreenshot = inspectProofScreenshot;
+window.inspectWinnerScreenshot = inspectWinnerScreenshot;
 window.renderParticipantsTable = renderParticipantsTable;
 window.startWinnerDraw = startWinnerDraw;
 window.unlockAndResetWinner = unlockAndResetWinner;
 window.resetLocalData = resetLocalData;
+
 (function initSakuraCanvas() {
-  const canvas = document.getElementById('sakura-canvas');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  let width = canvas.width = window.innerWidth;
-  let height = canvas.height = window.innerHeight;
-  window.addEventListener('resize', () => { width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; });
-  const petalCount = width < 640 ? 14 : 24;
-  const petals = [];
-  class Petal {
-    constructor() { this.reset(true); }
-    reset(initial = false) {
-      this.x = Math.random() * width;
-      this.y = initial ? Math.random() * height : -20;
-      this.size = Math.random() * 4.5 + 3.5;
-      this.speedY = Math.random() * 0.45 + 0.25;
-      this.speedX = Math.random() * 0.4 - 0.2;
-      this.angle = Math.random() * Math.PI * 2;
-      this.spin = (Math.random() - 0.5) * 0.015;
-      this.swayOffset = Math.random() * Math.PI * 2;
-      const colors = ['rgba(220, 38, 38, 0.28)','rgba(185, 28, 28, 0.24)','rgba(248, 113, 113, 0.18)','rgba(254, 202, 202, 0.14)'];
-      this.color = colors[Math.floor(Math.random() * colors.length)];
+    const canvas = document.getElementById('sakura-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let width = canvas.width = window.innerWidth;
+    let height = canvas.height = window.innerHeight;
+    window.addEventListener('resize', () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+    });
+    const petalCount = width < 640 ? 14 : 24;
+    const petals = [];
+    class Petal {
+        constructor() { this.reset(true); }
+        reset(initial = false) {
+            this.x = Math.random() * width;
+            this.y = initial ? Math.random() * height : -20;
+            this.size = Math.random() * 4.5 + 3.5;
+            this.speedY = Math.random() * 0.45 + 0.25;
+            this.speedX = Math.random() * 0.4 - 0.2;
+            this.angle = Math.random() * Math.PI * 2;
+            this.spin = (Math.random() - 0.5) * 0.015;
+            this.swayOffset = Math.random() * Math.PI * 2;
+            const colors = ['rgba(220, 38, 38, 0.28)','rgba(185, 28, 28, 0.24)','rgba(248, 113, 113, 0.18)','rgba(254, 202, 202, 0.14)'];
+            this.color = colors[Math.floor(Math.random() * colors.length)];
+        }
+        update(time) {
+            this.y += this.speedY;
+            this.x += this.speedX + Math.sin(time * 0.001 + this.swayOffset) * 0.25;
+            this.angle += this.spin;
+            if (this.y > height + 20 || this.x < -30 || this.x > width + 30) this.reset(false);
+        }
+        draw() {
+            ctx.save();
+            ctx.translate(this.x, this.y);
+            ctx.rotate(this.angle);
+            ctx.fillStyle = this.color;
+            ctx.beginPath();
+            ctx.moveTo(0, -this.size);
+            ctx.bezierCurveTo(this.size * 0.9, -this.size * 0.6, this.size * 0.9, this.size * 0.6, 0, this.size);
+            ctx.bezierCurveTo(-this.size * 0.9, this.size * 0.6, -this.size * 0.9, -this.size * 0.6, 0, -this.size);
+            ctx.fill();
+            ctx.restore();
+        }
     }
-    update(time) {
-      this.y += this.speedY;
-      this.x += this.speedX + Math.sin(time * 0.001 + this.swayOffset) * 0.25;
-      this.angle += this.spin;
-      if (this.y > height + 20 || this.x < -30 || this.x > width + 30) this.reset(false);
+    for (let i = 0; i < petalCount; i++) petals.push(new Petal());
+    function animate(time) {
+        ctx.clearRect(0, 0, width, height);
+        for (let i = 0; i < petals.length; i++) {
+            petals[i].update(time);
+            petals[i].draw();
+        }
+        requestAnimationFrame(animate);
     }
-    draw() {
-      ctx.save();
-      ctx.translate(this.x, this.y);
-      ctx.rotate(this.angle);
-      ctx.fillStyle = this.color;
-      ctx.beginPath();
-      ctx.moveTo(0, -this.size);
-      ctx.bezierCurveTo(this.size * 0.9, -this.size * 0.6, this.size * 0.9, this.size * 0.6, 0, this.size);
-      ctx.bezierCurveTo(-this.size * 0.9, this.size * 0.6, -this.size * 0.9, -this.size * 0.6, 0, -this.size);
-      ctx.fill();
-      ctx.restore();
-    }
-  }
-  for (let i = 0; i < petalCount; i++) petals.push(new Petal());
-  function animate(time) {
-    ctx.clearRect(0, 0, width, height);
-    for (let i = 0; i < petals.length; i++) { petals[i].update(time); petals[i].draw(); }
     requestAnimationFrame(animate);
-  }
-  requestAnimationFrame(animate);
 })();
 </script>
 </body>
